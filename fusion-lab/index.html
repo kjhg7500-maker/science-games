@@ -1741,11 +1741,19 @@ dialog.ga-panel p { margin-bottom: 10px; }
 </script>
 
 <style id="fs-style">
-#fsBtn{position:fixed;right:10px;bottom:10px;z-index:2147483647;width:46px;height:46px;border-radius:50%;
- border:2px solid rgba(255,255,255,.75);background:rgba(30,20,50,.55);color:#fff;font:22px/1 system-ui,sans-serif;
- display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;opacity:.75;
- -webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#fsBtn:hover{opacity:1}
+/* 입구: 오른쪽 아래 글자 버튼 */
+#fsBtn.fs-corner{position:fixed;right:12px;bottom:12px;z-index:2147483647;padding:10px 16px;border-radius:99px;
+ border:2px solid rgba(255,255,255,.8);background:rgba(40,25,70,.78);color:#fff;font:700 16px/1 system-ui,"Malgun Gothic",sans-serif;
+ cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+/* 게임방 버튼이 화면에 떠 있는 게임: 그 왼쪽에 같은 모양 */
+#fsBtn.fs-float{position:fixed;z-index:6;padding:9px 14px;border-radius:14px;background:rgba(12,10,32,.62);
+ border:1px solid rgba(170,150,255,.4);color:#fff;font:800 14px/normal system-ui,"Malgun Gothic",sans-serif;cursor:pointer;
+ backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body.cine #fsBtn.fs-float{opacity:0;pointer-events:none}
+/* 게임방 버튼이 버튼 줄 안에 있는 게임: 그 옆에 끼워 넣기 */
+#fsBtn.fs-inline{pointer-events:auto}
+.status:has(#fsBtn){flex-wrap:wrap}
+#fsBtn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;white-space:nowrap}
 </style>
 <script id="fs-script">
 (function(){
@@ -1757,7 +1765,7 @@ dialog.ga-panel p { margin-bottom: 10px; }
   function off(){var x=d.exitFullscreen||d.webkitExitFullscreen;if(x)try{var p=x.call(d);if(p&&p.catch)p.catch(function(){});}catch(e){}}
   var b=d.createElement('button');
   b.id='fsBtn';b.type='button';
-  function show(){var f=isFs();b.textContent=f?'✕':'⛶';b.title=f?'전체 화면 끄기':'전체 화면';b.setAttribute('aria-label',b.title);}
+  function show(){var f=isFs();b.textContent=f?'↙ 작게 보기':'⛶ 전체 화면';b.title=f?'전체 화면 끄기':'전체 화면으로 보기';place();}
   b.addEventListener('click',function(e){
     e.stopPropagation();
     if(isFs()){sessionStorage.setItem('wantFs','0');off();}
@@ -1770,7 +1778,18 @@ dialog.ga-panel p { margin-bottom: 10px; }
     var again=function(){d.removeEventListener('pointerdown',again,true);if(!isFs())on();};
     d.addEventListener('pointerdown',again,true);
   }
-  function add(){d.body.appendChild(b);show();}
+  var hub=null, float=false;
+  function place(){ // 떠 있는 게임방 버튼 바로 왼쪽에 두기
+    if(!float)return; var r=hub.getBoundingClientRect();
+    b.style.top=r.top+'px'; b.style.right=(innerWidth-r.left+8)+'px'; b.style.height=r.height+'px';
+  }
+  function add(){
+    hub=d.querySelector('.hub-link');
+    if(!hub){b.className='fs-corner';d.body.appendChild(b);}
+    else if(getComputedStyle(hub).position==='fixed'){float=true;b.className='fs-float';d.body.appendChild(b);addEventListener('resize',place);}
+    else{b.className=hub.className.replace('hub-link','').trim()+' fs-inline';hub.insertAdjacentElement('afterend',b);}
+    show();
+  }
   if(d.body)add();else d.addEventListener('DOMContentLoaded',add);
 })();
 </script>
