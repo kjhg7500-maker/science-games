@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과학 게임방</title>
+<meta name="claude:search" content="과학 개념으로 만든 브라우저 게임들을 모아 둔 입구 페이지예요. 게임 카드를 눌러 원하는 게임으로 들어가요. 파스텔 성운 배경에 점토 느낌의 게임 카드가 놓여 있어요. 게임 모음, 게임 허브, 게임 목록 페이지예요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ead8ea;--ink:#3b2350;--soft:#6b5378;--card:#fbf4e9;--edge:#a9825a;--accent:#d9785f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.55 "Gowun Dodum",system-ui,"Malgun Gothic",sans-serif;overflow-x:clip;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(circle at 12% 14%,#dcc3e6 0 22%,transparent 23%),
+ radial-gradient(circle at 92% 28%,#f2c9d6 0 25%,transparent 26%),
+ radial-gradient(circle at 14% 78%,#cfd3f0 0 28%,transparent 29%),
+ radial-gradient(circle at 90% 92%,#e8c0dc 0 22%,transparent 23%),
+ radial-gradient(circle at 55% 52%,#f0d6e4 0 15%,transparent 16%),var(--bg)}
+header{max-width:1000px;margin:0 auto;padding:40px 20px 8px;text-align:center}
+.star{width:76px;height:76px;display:block;margin:0 auto 6px;filter:drop-shadow(0 4px 0 #c9934a)}
+h1{font:400 clamp(38px,8vw,56px)/1.05 Jua,sans-serif;margin:0}
+header p{margin:10px 0 0;color:var(--soft)}
+main{max-width:1000px;margin:0 auto;padding:24px 20px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px}
+.game{display:flex;flex-direction:column;background:var(--card);border:3px solid var(--edge);border-radius:26px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 7px 0 #c9a37c;transition:transform .15s}
+.game:hover{transform:translateY(-3px)}
+.game:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.game img{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:50% 70%;display:block;background:#efe0ef}
+.game div{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.game h2{font:400 26px/1.15 Jua,sans-serif;margin:0}
+.game p{margin:0;font-size:15px;color:var(--soft)}
+.tag{font-size:13px;color:var(--ink);background:#f3dcc0;border-radius:99px;padding:2px 10px;align-self:flex-start}
+.go{margin-top:auto;align-self:stretch;text-align:center;font:400 20px Jua,sans-serif;background:#f0d3b0;border:3px solid var(--edge);border-radius:99px;padding:8px}
+.soon{border-style:dashed;box-shadow:none;background:rgba(251,244,233,.55);justify-content:center;align-items:center;min-height:240px;text-align:center;padding:20px}
+.soon h2{font:400 24px Jua,sans-serif;margin:0;color:var(--soft)}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:0 20px 32px}
+@media (prefers-reduced-motion:reduce){.game{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l13 30 32 3-24 21 7 32-28-17-28 17 7-32L5 37l32-3z" fill="#f3d79a" stroke="#d9a75a" stroke-width="5" stroke-linejoin="round"/></svg>
+  <h1>과학 게임방</h1>
+  <p>하고 싶은 게임을 골라서 눌러 봐!</p>
+</header>
+<main id="games"></main>
+<footer>새 게임이 생기면 여기에 하나씩 늘어나요.</footer>
+<script>
+{
+  // 새 게임은 이 목록에 한 줄씩 넣기.
+  const games = [
+    { name: '아기별의 원소 통', url: 'star-jar/', img: 'star-jar.jpg',
+      tag: '원소 · 원자 번호', text: '같은 원소끼리 붙여서 수소부터 나트륨까지 만들어 봐. 통이 넘치면 끝!' },
+    { name: '핵융합 실험실', url: 'fusion-lab/', img: 'fusion-lab.jpg',
+      tag: '원소 · 원자 번호', text: '판을 밀어서 같은 원소끼리 부딪혀 봐. 수소부터 마그네슘까지! 더 밀 수 없으면 끝.' },
+    { name: '먼지에서 은하까지', url: 'dust-to-cosmos/', img: 'dust-to-cosmos.jpg',
+      tag: '중력 · 별과 우주', text: '먼지 한 톨에서 시작해 별, 블랙홀, 은하까지! 나보다 큰 것은 피해. 그 끝에는 뭐가 있을까?' },
+  ];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  document.getElementById('games').innerHTML = games.map((g) => `
+    <a class="game" href="${esc(g.url)}">
+      <img src="${esc(g.img)}" alt="${esc(g.name)} 게임 화면">
+      <div><span class="tag">${esc(g.tag)}</span><h2>${esc(g.name)}</h2><p>${esc(g.text)}</p><span class="go">들어가기</span></div>
+    </a>`).join('') + '<div class="game soon"><h2>다음 게임 준비 중…</h2></div>';
+}
+</script>
+
+<style id="fs-style">
+#fsBtn{position:fixed;right:10px;bottom:10px;z-index:2147483647;width:46px;height:46px;border-radius:50%;
+ border:2px solid rgba(255,255,255,.75);background:rgba(30,20,50,.55);color:#fff;font:22px/1 system-ui,sans-serif;
+ display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;opacity:.75;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#fsBtn:hover{opacity:1}
+</style>
+<script id="fs-script">
+(function(){
+  var d=document, el=d.documentElement;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req) return; // 아이폰처럼 전체화면을 못 하는 기기는 버튼을 숨겨요
+  function isFs(){return !!(d.fullscreenElement||d.webkitFullscreenElement);}
+  function on(){try{var p=req.call(el);if(p&&p.catch)p.catch(function(){});}catch(e){}}
+  function off(){var x=d.exitFullscreen||d.webkitExitFullscreen;if(x)try{var p=x.call(d);if(p&&p.catch)p.catch(function(){});}catch(e){}}
+  var b=d.createElement('button');
+  b.id='fsBtn';b.type='button';
+  function show(){var f=isFs();b.textContent=f?'✕':'⛶';b.title=f?'전체 화면 끄기':'전체 화면';b.setAttribute('aria-label',b.title);}
+  b.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(isFs()){sessionStorage.setItem('wantFs','0');off();}
+    else{sessionStorage.setItem('wantFs','1');on();}
+  });
+  ['pointerdown','touchstart','mousedown'].forEach(function(t){b.addEventListener(t,function(e){e.stopPropagation();});});
+  d.addEventListener('fullscreenchange',show);d.addEventListener('webkitfullscreenchange',show);
+  // 앞 페이지에서 전체화면이었으면 첫 터치 때 다시 켜기
+  if(sessionStorage.getItem('wantFs')==='1'){
+    var again=function(){d.removeEventListener('pointerdown',again,true);if(!isFs())on();};
+    d.addEventListener('pointerdown',again,true);
+  }
+  function add(){d.body.appendChild(b);show();}
+  if(d.body)add();else d.addEventListener('DOMContentLoaded',add);
+})();
+</script>
+</body>
+</html>
