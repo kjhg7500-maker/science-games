@@ -66,6 +66,13 @@ button.dk:active,a.dk:active{transform:translateY(2px)}
 #cam3 .vb{display:flex;gap:5px}#cam3 .vb button{flex:1;height:30px;font-size:13px;white-space:nowrap;padding:0 4px}
 #cam3 .onlyrev{display:none}#cam3.rev .onlyrev{display:flex}#cam3.rev .tip{display:none}
 #cam3 .tip{font-size:11px;color:#f0d0dc;font-weight:700;line-height:1.4}
+#chs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+button.chb{height:128px;flex-direction:column;gap:5px;padding:6px;filter:grayscale(1) brightness(.7);cursor:default}
+button.chb.ok{filter:none;cursor:pointer;background:linear-gradient(#8a3a56,#5a1e38);box-shadow:inset 0 0 0 2px #ffb0c8}
+.chb small{font-size:13px;color:#ffe9a8}.chb span{font-size:32px;line-height:1.1}.chb b{font-size:20px}.chb i{font-style:normal;font-size:13px;color:#f0d0dc}
+#les{position:absolute;left:50%;top:190px;transform:translateX(-50%);z-index:7;width:560px;box-sizing:border-box;padding:18px 24px;text-align:center;display:none;border:4px solid #ffd640}
+#les small{font-size:15px;color:#ffd640}#les h3{font-size:28px;line-height:1.3;margin:10px 0}#les p{font-size:18px;line-height:1.55;margin:0 0 14px;font-weight:700}#les button{margin:0 auto;height:50px;padding:0 30px}
+.learn.two{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.learn.two p{font-size:15px;margin:3px 0}.learn.two .h{grid-column:1/3;color:#ffd640;font-size:17px}
 </style></head>
 <body>
 <div id="stage">
@@ -96,12 +103,12 @@ button.dk:active,a.dk:active{transform:translateY(2px)}
   <div id="hand">👇</div>
   <div class="ov show" id="ovTitle"><div class="dk panel">
     <h1>소화 디펜스</h1>
-    <p>음식 몬스터가 몸속으로 밀려와요!<br>잘게 쪼개고 녹여서 <b style="color:#ffd640">소화</b>시켜 봐요.</p>
-    <p style="font-size:16px;color:#f0d0dc">입에서 시작해요. 버티다 보면 다음 기관이 열려요!</p>
-    <p style="font-size:16px;line-height:1.5;margin:10px 0;padding:8px 14px;border:2px dashed #ffd640;border-radius:10px;color:#ffe9a8">🚧 <b>개발 중인 게임이에요.</b><br>지금은 <b>입 → 위(15번째 음식)</b>까지만 할 수 있어요. 작은창자는 준비 중!</p>
-    <div class="row"><button class="dk big" id="btnStart">▶ 시작하기</button></div>
+    <p>음식 몬스터를 <b style="color:#ffd640">소화</b>시켜 봐요! 어느 기관부터 갈까요?</p>
+    <div id="chs"></div>
+    <p style="font-size:14px;color:#ffe9a8">🚧 챕터 3부터는 만드는 중이에요.</p>
+    <div class="row"><button class="dk big" id="btnStart" style="display:none"></button><button class="dk" id="chAll" style="height:38px;font-size:14px"></button></div>
   </div></div>
-  <div class="ov" id="ovPause"><div class="dk panel"><h2>잠깐 멈춤</h2><div class="row"><button class="dk big" id="btnResume">▶ 계속하기</button><button class="dk" id="btnRestart1">↺ 처음부터</button></div></div></div>
+  <div class="ov" id="ovPause"><div class="dk panel"><h2>잠깐 멈춤</h2><div class="row"><button class="dk big" id="btnResume">▶ 계속하기</button><button class="dk" id="btnRestart1">↺ 처음부터</button><button class="dk" id="btnMenu">📖 챕터 고르기</button></div></div></div>
   <div class="ov" id="ovEnd"><div class="dk panel" id="endPanel"></div></div>
 </div>
 <script>/* three.js - Copyright three.js authors - MIT License - https://threejs.org/license */
@@ -4334,6 +4341,7 @@ void main() {
 </script>
 <script>
 window.onerror=(m,u,l)=>{document.title='ERR '+m+' @'+l;};
+const CH=[1,2,4].includes(+(new URLSearchParams(location.hash.slice(1)).get('ch')))?+(new URLSearchParams(location.hash.slice(1)).get('ch')):1;
 const W=1280,H=720,INK='#3d1424',F='"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif',PI=Math.PI;
 const GOLD=['#fff6c0','#ffcf3a','#b87a0c'];
 const PEP={body:['#f6e6ff','#b47aff','#5a1ea8'],ribbon:'rgba(140,70,220,.55)'};
@@ -4559,8 +4567,8 @@ const ground=document.createElement('canvas');const WW=1920;
 let scale=1,res=1;
 function mkPath(P){const SEG=[0];for(let i=1;i<P.length;i++)SEG.push(SEG[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return{P,SEG,LEN:SEG[SEG.length-1]};}
 const PM=mkPath(buildPath([-60,170],[['L',1010,170],['A',1010,265,95,-PI/2,PI/2],['L',270,360],['A',270,455,95,-PI/2,-3*PI/2],['L',1000,550],['A',1000,620,70,-PI/2,0],['L',1070,676]]));
-const PS=mkPath(buildPath([1400,640],[['L',1400,160],['A',1530,160,130,PI,2*PI],['L',1660,540],['A',1760,540,100,PI,0],['L',1860,120]]));
-const THROAT=[1070,676],ESO=[1400,640],PYL=[1860,120];
+const PS=CH===2?mkPath(buildPath([130,110],[['L',130,520],['A',215,520,85,PI,0],['L',300,200],['A',385,200,85,PI,2*PI],['L',470,520],['A',555,520,85,PI,0],['L',640,200],['A',725,200,85,PI,2*PI],['L',810,520],['A',895,520,85,PI,0],['L',980,200],['A',1065,200,85,PI,2*PI],['L',1150,610]])):mkPath(buildPath([1400,640],[['L',1400,160],['A',1530,160,130,PI,2*PI],['L',1660,540],['A',1760,540,100,PI,0],['L',1860,120]]));
+const THROAT=[1070,676],ESO=CH===2?[130,110]:[1400,640],PYL=CH===2?[1150,610]:[1860,120];
 function pathOf(m){return m.zone==='s'?PS:PM;}
 function posOn(T,d){const P=T.P,SEG=T.SEG;if(d<=0)return P[0];if(d>=T.LEN)return P[P.length-1];let lo=0,hi=SEG.length-1;while(hi-lo>1){const m=(lo+hi)>>1;SEG[m]<=d?lo=m:hi=m;}
   const t=(d-SEG[lo])/(SEG[hi]-SEG[lo]||1);return[P[lo][0]+(P[hi][0]-P[lo][0])*t,P[lo][1]+(P[hi][1]-P[lo][1])*t];}
@@ -4637,6 +4645,7 @@ const TDEF={
   pep:{name:'펩신',zone:'s',cost:60,range:120,rate:.7,dmg:7,dur:.3,hitAt:.15,desc:'단백질 분해',spdTxt:'빠름',up:['왕관 펩신','대왕 펩신'],draw:(x,y,l)=>pepsinT(x,y,l,false)},
   mus:{name:'위 근육',zone:'s',cost:55,range:110,rate:1.4,dmg:8,dur:.6,hitAt:.35,desc:'붙잡고 섞기',spdTxt:'느림',up:['튼튼 근육','강철 근육'],draw:(x,y,l)=>muscleT(x,y,l)},
 };
+TDEF.muc={name:'점액샘',zone:'s',cost:80,range:290,rate:1,dmg:0,dur:.3,hitAt:.15,desc:'위벽 보호',spdTxt:'-',up:['끈끈한 점액','두꺼운 점액'],draw:(x,y,l)=>mucT(x,y,l)};
 const LVMUL=[1,1.6,2.4];
 function upCost(t){if(t.type==='inc')return t.lv===1?45:85;return t.lv===1?Math.round(TDEF[t.type].cost*.9):Math.round(TDEF[t.type].cost*1.4);}
 function tRange(t){return TDEF[t.type].range*(1+.1*(t.lv-1));}
@@ -4788,7 +4797,7 @@ function camTarget(){return S.revealed?{z:2/3,ox:0,oy:120}:{z:1,ox:0,oy:0};}
 // ---------- 끝 ----------
 function finish(win){S.state=win?'win':'lose';hidePop();const st=win?(S.hearts>=18?3:S.hearts>=10?2:1):0;const P=document.getElementById('endPanel');
   const learn=`<div class="learn"><p>🦷 이로 자르고 가는 것도 소화예요(기계적 소화).</p><p>💧 침 속 <b>아밀레이스</b>는 <b>녹말만</b> 엿당으로 분해해요.</p><p>🔪 잘게 쪼갤수록 효소가 닿는 면이 넓어져 더 빨리 분해돼요.</p>${S.revealed?'<p>🧪 위에서는 <b>펩신</b>이 단백질을 분해해요. 위산(염산)은 펩신을 돕고 세균을 없애요.</p>':''}</div>`;
-  P.innerHTML=win?`<h2>입·위 구역 클리어!</h2><p style="color:#ffe9a8">🚧 여기까지 만들었어요! 다음은 <b>작은창자</b>, 지금 만드는 중이에요.</p><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
+  P.innerHTML=win?`<h2>${CH===1?'챕터 1 입 클리어!':'입·위 구역 클리어!'}</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>
     <p>❤ ${S.hearts} · 엿당 ${S.stat.maltose} · 단백질 조각 ${S.stat.peptide} · 세균 ${S.stat.germ}</p>${learn}
     <div class="row"><button class="dk big" id="eAgain">↺ 다시 하기</button><a class="dk" href="../">🏠 게임방</a></div>`
    :`<h2>${S.stat.upset>S.stat.cough?'배탈이 났어요!':'켁! 목이 막혔어요'}</h2><p>${S.revealed?'위에서 세균과 덜 분해된 단백질을 막아 봐요!':'큰 덩어리는 이로 잘게, 녹말은 침샘으로 녹여 봐요!'}</p><p>${S.wave+1}번째 음식에서 멈췄어요 · 엿당 ${S.stat.maltose}개</p>${learn}
@@ -4972,6 +4981,7 @@ function toWorld(e){const r=stage.getBoundingClientRect(),c=S.cam;const sx=(e.cl
 let lastSw=null;
 cv.addEventListener('pointerdown',e=>{if(!S||S.paused||(S.state!=='build'&&S.state!=='wave'))return;const p=toWorld(e);
   if(S.placing){S.ghost=p;S.tapPlace=true;return;}
+  if(S.armed&&CH===2){if(S.cd1<=0)acidBomb(p);return;}
   if(S.armed){if(S.cd1>0)return;if(zoneOf(p[0],p[1])!=='m'){toast('침 폭탄은 입에서만 쓸 수 있어!',true);return;}S.armed=false;S.cd1=15;S.parts.push({x:p[0],y:p[1],life:.6,max:.6,type:'bomb'});snd('spark');
     for(const m of S.mons){if(m.zone!=='m'||m.trans>0)continue;const q=monPos(m);if(Math.hypot(q[0]-p[0],q[1]-p[1])<120)saliva(m,40);}updUI();return;}
   const t=towerAt(p[0],p[1]);if(t){S.sel===t?hidePop():showPop(t);return;}
@@ -5019,7 +5029,7 @@ function jawSnap(x,y){let best=null;for(let d=0;d<=PM.LEN;d+=4){const p=posOn(PM
 function jawPads(s){const nx=-s.ty,ny=s.tx;return[[s.x+nx*102,s.y+ny*102],[s.x-nx*102,s.y-ny*102]];}
 
 function validSpot(type,x,y){
-  if(TDEF[type].zone==='s'){if(!S.revealed)return false;if(x<1345||x>1880||y<75||y>680)return false;if(distTo(PS.P,x,y)<72||Math.hypot(x-ESO[0],y-ESO[1])<80||Math.hypot(x-PYL[0],y-PYL[1])<80)return false;
+  if(TDEF[type].zone==='s'){if(!S.revealed)return false;if(CH===2?(x<60||x>1220||y<100||y>640):(x<1345||x>1880||y<75||y>680))return false;if(distTo(PS.P,x,y)<72||Math.hypot(x-ESO[0],y-ESO[1])<80||Math.hypot(x-PYL[0],y-PYL[1])<80)return false;
     for(const t of S.towers)if(!isJaw(t)&&Math.hypot(t.x-x,(t.y-y)*1.4)<88)return false;return true;}
   if(type==='inc'){const s=jawSnap(x,y);if(!s||!s.straight||s.d<120||s.d>PM.LEN-110)return false;
     for(const t of S.towers){if(isJaw(t)){if(Math.abs(t.d-s.d)<80)return false;}else for(const p of jawPads(s))if(Math.hypot(p[0]-t.x,p[1]-t.y)<62)return false;}
@@ -5083,54 +5093,56 @@ var R3=(function(){
   function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
   const at=d=>{const p=posOn(PM,d),tn=pathTan(d);return{x:p[0]*U,z:p[1]*U,tx:tn[0],tz:tn[1]};};
   const LEN=PM.LEN;
+  // 입 (챕터 2에서는 안 보여요)
+  const mouth=new T.Group();mouth.visible=CH!==2;scene.add(mouth);
   // 바닥(혀)
   {const t=canvasTex(1024,640,g2=>{const gr=g2.createRadialGradient(512,320,80,512,320,640);gr.addColorStop(0,'#f6aab3');gr.addColorStop(1,'#d9707f');g2.fillStyle=gr;g2.fillRect(0,0,1024,640);
       for(let i=0;i<2600;i++){g2.fillStyle=Math.random()<.5?'rgba(255,220,225,.18)':'rgba(170,60,80,.12)';g2.beginPath();g2.arc(Math.random()*1024,Math.random()*640,1+Math.random()*4,0,7);g2.fill();}});
-    const f=new T.Mesh(new T.PlaneGeometry(14.6,10),new T.MeshStandardMaterial({map:t,roughness:.8}));f.rotation.x=-Math.PI/2;f.position.set(5.9,0,3.6);f.receiveShadow=true;scene.add(f);}
+    const f=new T.Mesh(new T.PlaneGeometry(14.6,10),new T.MeshStandardMaterial({map:t,roughness:.8}));f.rotation.x=-Math.PI/2;f.position.set(5.9,0,3.6);f.receiveShadow=true;mouth.add(f);}
   // 혀 돌기
   {const im=new T.InstancedMesh(new T.SphereGeometry(1,10,8),M('#f9bcc4',{roughness:.7}),420);let n=0;const o=new T.Object3D();
     for(let k=0;k<6000&&n<420;k++){const x=Math.random()*1300-20,y=90+Math.random()*540;if(distTo(PM.P,x,y)<44||Math.hypot(x-THROAT[0],y-THROAT[1])<80)continue;
       const r=.025+Math.random()*.05;o.position.set(x*U,r*.2,y*U);o.scale.set(r,r*.6,r);o.updateMatrix();im.setMatrixAt(n++,o.matrix);}
-    im.count=n;im.receiveShadow=true;scene.add(im);}
+    im.count=n;im.receiveShadow=true;mouth.add(im);}
   // 길
   function ribbon(w,y,color){const pos=[],idx=[],n=Math.ceil(LEN*U/.08);for(let i=0;i<=n;i++){const p=at(i*LEN/n),nx=-p.tz,nz=p.tx;pos.push(p.x+nx*w,y,p.z+nz*w,p.x-nx*w,y,p.z-nz*w);if(i<n){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}}
     const g2=new T.BufferGeometry();g2.setAttribute('position',new T.Float32BufferAttribute(pos,3));g2.setIndex(idx);g2.computeVertexNormals();
-    const m=new T.Mesh(g2,new T.MeshStandardMaterial({color,roughness:.6,side:T.DoubleSide}));m.receiveShadow=true;scene.add(m);}
+    const m=new T.Mesh(g2,new T.MeshStandardMaterial({color,roughness:.6,side:T.DoubleSide}));m.receiveShadow=true;mouth.add(m);}
   ribbon(.56,.025,'#e9879a');ribbon(.5,.05,'#fde6e9');ribbon(.34,.055,'#fff3f4');
   {const pos=[];for(let d=100;d<LEN-60;d+=110){const p=at(d),nx=-p.tz,nz=p.tx,y=.06,tip=[p.x+p.tx*.12,y,p.z+p.tz*.12];
       for(const s of[1,-1]){const b=[p.x-p.tx*.08+nx*.12*s,y,p.z-p.tz*.08+nz*.12*s],b2=[b[0]+p.tx*.06,y,b[2]+p.tz*.06],t2=[tip[0]-p.tx*.06,y,tip[2]-p.tz*.06];pos.push(...tip,...b,...b2,...tip,...b2,...t2);}}
-    const g2=new T.BufferGeometry();g2.setAttribute('position',new T.Float32BufferAttribute(pos,3));scene.add(new T.Mesh(g2,new T.MeshBasicMaterial({color:'#f2b9c3',side:T.DoubleSide})));}
+    const g2=new T.BufferGeometry();g2.setAttribute('position',new T.Float32BufferAttribute(pos,3));mouth.add(new T.Mesh(g2,new T.MeshBasicMaterial({color:'#f2b9c3',side:T.DoubleSide})));}
   // 목구멍 구멍
   {const t=canvasTex(256,256,g2=>{const gr=g2.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'#000');gr.addColorStop(.55,'#1a0508');gr.addColorStop(.85,'#5b1824');gr.addColorStop(1,'#9b3a4c');g2.fillStyle=gr;g2.beginPath();g2.arc(128,128,128,0,7);g2.fill();});
-    const h=new T.Mesh(new T.CircleGeometry(.5,40),new T.MeshBasicMaterial({map:t,transparent:true}));h.rotation.x=-Math.PI/2;h.scale.set(1,.72,1);h.position.set(THROAT[0]*U,.07,THROAT[1]*U);scene.add(h);
-    const rim=new T.Mesh(new T.TorusGeometry(.5,.06,12,40),M('#b84b5e'));rim.rotation.x=-Math.PI/2;rim.scale.set(1,.72,1);rim.position.set(THROAT[0]*U,.07,THROAT[1]*U);scene.add(rim);}
+    const h=new T.Mesh(new T.CircleGeometry(.5,40),new T.MeshBasicMaterial({map:t,transparent:true}));h.rotation.x=-Math.PI/2;h.scale.set(1,.72,1);h.position.set(THROAT[0]*U,.07,THROAT[1]*U);mouth.add(h);
+    const rim=new T.Mesh(new T.TorusGeometry(.5,.06,12,40),M('#b84b5e'));rim.rotation.x=-Math.PI/2;rim.scale.set(1,.72,1);rim.position.set(THROAT[0]*U,.07,THROAT[1]*U);mouth.add(rim);}
   // 잇몸·이빨 줄
   // 아래 잇몸은 목구멍 자리에 틈을 냄
   function gumRow(z,dir,gap){const segs=gap?[[-.7,gap[0]],[gap[1],12.9]]:[[-.7,12.9]];
-    for(const[a,b]of segs){const gm=cyl('#e0606f',.34,.34,b-a,(a+b)/2,.1,z,28);gm.rotation.z=Math.PI/2;scene.add(gm);}
-    if(gap)for(const x of gap)scene.add(ball('#e0606f',.34,x,.1,z,.5,1,1));
-    for(let x=.6;x<12.6;x+=.56)if(!gap||x<gap[0]-.15||x>gap[1]+.15)scene.add(ball('#fffdf6',.2,x+(Math.random()-.5)*.04,.24,z+dir*.4,1.15,1,.9,{roughness:.35}));}
+    for(const[a,b]of segs){const gm=cyl('#e0606f',.34,.34,b-a,(a+b)/2,.1,z,28);gm.rotation.z=Math.PI/2;mouth.add(gm);}
+    if(gap)for(const x of gap)mouth.add(ball('#e0606f',.34,x,.1,z,.5,1,1));
+    for(let x=.6;x<12.6;x+=.56)if(!gap||x<gap[0]-.15||x>gap[1]+.15)mouth.add(ball('#fffdf6',.2,x+(Math.random()-.5)*.04,.24,z+dir*.4,1.15,1,.9,{roughness:.35}));}
   gumRow(.15,1);gumRow(7.05,-1,[THROAT[0]*U-.62,THROAT[0]*U+.62]);
   // 입구: 볼 벽 틈 + 입술 + 틈 안쪽 어둠
-  for(const[z0,z1]of[[-.4,1.12],[2.28,7.8]]){const w=new T.Mesh(new T.BoxGeometry(1.4,1.4,z1-z0),M('#8e2f40'));w.position.set(-1.15,.4,(z0+z1)/2);w.receiveShadow=true;scene.add(w);}
-  scene.add(ball('#e2566b',.5,-.42,.24,.92,.85,.55,.62,{roughness:.35}),ball('#e2566b',.5,-.42,.24,2.48,.85,.55,.62,{roughness:.35}));
-  scene.add(ball('#f7a1b0',.28,-.3,.42,.92,1.2,.35,.9,{roughness:.3}),ball('#f7a1b0',.28,-.3,.42,2.48,1.2,.35,.9,{roughness:.3}));
+  for(const[z0,z1]of[[-.4,1.12],[2.28,7.8]]){const w=new T.Mesh(new T.BoxGeometry(1.4,1.4,z1-z0),M('#8e2f40'));w.position.set(-1.15,.4,(z0+z1)/2);w.receiveShadow=true;mouth.add(w);}
+  mouth.add(ball('#e2566b',.5,-.42,.24,.92,.85,.55,.62,{roughness:.35}),ball('#e2566b',.5,-.42,.24,2.48,.85,.55,.62,{roughness:.35}));
+  mouth.add(ball('#f7a1b0',.28,-.3,.42,.92,1.2,.35,.9,{roughness:.3}),ball('#f7a1b0',.28,-.3,.42,2.48,1.2,.35,.9,{roughness:.3}));
   {const t=canvasTex(256,16,g2=>{const gr=g2.createLinearGradient(0,0,256,0);gr.addColorStop(0,'rgba(20,3,8,1)');gr.addColorStop(.55,'rgba(40,8,15,.9)');gr.addColorStop(1,'rgba(60,12,22,0)');g2.fillStyle=gr;g2.fillRect(0,0,256,16);});
-    const m=new T.Mesh(new T.PlaneGeometry(1.9,1.2),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(-.95,.085,1.7);scene.add(m);}
-  {const w=new T.Mesh(new T.BoxGeometry(.4,1.1,7.6),M('#8e2f40'));w.position.set(13.05,.3,3.6);w.receiveShadow=true;scene.add(w);}
+    const m=new T.Mesh(new T.PlaneGeometry(1.9,1.2),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(-.95,.085,1.7);mouth.add(m);}
+  {const w=new T.Mesh(new T.BoxGeometry(.4,1.1,7.6),M('#8e2f40'));w.position.set(13.05,.3,3.6);w.receiveShadow=true;mouth.add(w);}
 
   // ---------------- 위 (위가 열리면 보여요) ----------------
-  const stom=new T.Group();stom.visible=false;scene.add(stom);
-  const X0=13.0,X1=19.14,Z0=.06,Z1=7.14,SW=X1-X0,SD=Z1-Z0;
+  const stom=new T.Group();stom.visible=CH===2;scene.add(stom);
+  const X0=CH===2?-.1:13.0,X1=CH===2?12.9:19.14,Z0=.06,Z1=7.14,SW=X1-X0,SD=Z1-Z0;
   {const t=canvasTex(768,880,g2=>{const gr=g2.createLinearGradient(0,0,0,880);gr.addColorStop(0,'#e57a92');gr.addColorStop(1,'#c85372');g2.fillStyle=gr;g2.fillRect(0,0,768,880);
       for(let i=0;i<1400;i++){g2.fillStyle=Math.random()<.5?'rgba(255,200,212,.35)':'rgba(140,30,60,.22)';g2.beginPath();g2.arc(Math.random()*768,Math.random()*880,2+Math.random()*4,0,7);g2.fill();}});
     const f=new T.Mesh(new T.PlaneGeometry(SW,SD),new T.MeshStandardMaterial({map:t,roughness:.75}));f.rotation.x=-Math.PI/2;f.position.set((X0+X1)/2,.002,(Z0+Z1)/2);f.receiveShadow=true;stom.add(f);}
   // 위 주름 (울퉁불퉁한 줄)
   for(let k=0;k<12;k++){const z0=Z0+.25+k*.6,amp=.12+Math.random()*.08,ph=Math.random()*6,pts=[];
     for(let x=X0+.15;x<=X1-.15;x+=.15)pts.push(new T.Vector3(x,-.02,z0+Math.sin(x*1.4+ph)*amp+Math.sin(x*3.3+ph)*.05));
-    const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),80,.08,8),M('#f294a8',{roughness:.5}));tb.receiveShadow=true;stom.add(tb);}
+    const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),CH===2?160:80,.08,8),M('#f294a8',{roughness:.5}));tb.receiveShadow=true;stom.add(tb);}
   // 위산 웅덩이
-  for(let i=0,n=0;i<60&&n<8;i++){const x=1310+Math.random()*590,y=40+Math.random()*640;if(distTo(PS.P,x,y)<85||Math.hypot(x-ESO[0],y-ESO[1])<90||Math.hypot(x-PYL[0],y-PYL[1])<90)continue;n++;
+  for(let i=0,n=0;i<(CH===2?300:60)&&n<(CH===2?16:8);i++){const x=X0*100+10+Math.random()*(SW*100-20),y=40+Math.random()*640;if(distTo(PS.P,x,y)<(CH===2?68:85)||Math.hypot(x-ESO[0],y-ESO[1])<90||Math.hypot(x-PYL[0],y-PYL[1])<90)continue;n++;
     const s=(.12+Math.random()*.12);const p=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshStandardMaterial({color:'#a8ee3c',roughness:.1,emissive:'#3a6a08',emissiveIntensity:.3}));p.rotation.x=-Math.PI/2;p.scale.set(s,s*.6,1);p.position.set(x*U,.065,y*U);stom.add(p);}
   // 위 길
   const atS=d=>{const p=posOn(PS,d),a=posOn(PS,d-3),b=posOn(PS,d+3),tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;return{x:p[0]*U,z:p[1]*U,tx:tx/l,tz:ty/l};};
@@ -5153,14 +5165,31 @@ var R3=(function(){
   // 식도 관: 목구멍 → 위 입구
   // 식도 관: 목구멍에서 게임판 아래 가장자리를 따라 짧게 가서 위 입구(식도)로
   const esoCurve=new T.CatmullRomCurve3([new T.Vector3(THROAT[0]*U,.0,THROAT[1]*U),new T.Vector3(THROAT[0]*U+.15,.12,7.62),new T.Vector3(12.0,.2,7.82),new T.Vector3(13.1,.3,7.85),new T.Vector3(13.75,.85,7.55),new T.Vector3(ESO[0]*U-.05,.35,ESO[1]*U+.35),new T.Vector3(ESO[0]*U,.0,ESO[1]*U)]);
-  {const tb=new T.Mesh(new T.TubeGeometry(esoCurve,80,.2,14),new T.MeshStandardMaterial({color:'#e07a90',roughness:.4,transparent:true,opacity:.8}));tb.castShadow=true;stom.add(tb);
+  if(CH!==2){const tb=new T.Mesh(new T.TubeGeometry(esoCurve,80,.2,14),new T.MeshStandardMaterial({color:'#e07a90',roughness:.4,transparent:true,opacity:.8}));tb.castShadow=true;stom.add(tb);
     for(let i=1;i<10;i++){const p=esoCurve.getPoint(i/10),r=new T.Mesh(new T.TorusGeometry(.21,.025,6,20),M('#c85a72'));r.position.copy(p);const tg=esoCurve.getTangent(i/10);r.lookAt(p.clone().add(tg));stom.add(r);}}
 
   // ---------------- 음식 몬스터 (반지름 1 기준으로 만들고 크기만 바꿈) ----------------
   function crackSet(g,fz){const L=[];for(let i=0;i<3;i++){const cg=new T.Group();const a=i*2.1+.4;
       for(let j=0;j<3;j++){const b=new T.Mesh(new T.BoxGeometry(.32,.05,.04),M('#3d1424'));b.position.set(Math.cos(a)*.15*j-.1,.9+Math.sin(a)*.18*j+(j%2?.05:-.05),fz);b.rotation.z=a+(j%2?.6:-.6);cg.add(b);}
       cg.visible=false;g.add(cg);L.push(cg);}return L;}
-  function buildFood(m){const g=new T.Group(),k=m.kind;let fy=1,fz=.95,fs=5;
+  // 여러 조각을 한 덩어리로 합쳐서 가볍게 (챕터 2: 음식·탑이 아주 많음). 색은 꼭짓점에 칠함
+  const bakeM=new T.MeshStandardMaterial({vertexColors:true,roughness:.45});
+  function bake(root,skip){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),P=[],Nn=[],C=[],v=new T.Vector3(),mt=new T.Matrix4(),nm=new T.Matrix3();
+    (function walk(q){if(q.visible===false||(skip&&skip.includes(q)))return;if(q.isMesh){let ge=q.geometry.index?q.geometry.toNonIndexed():q.geometry.clone();if(q.material.flatShading)ge.computeVertexNormals();
+        mt.multiplyMatrices(inv,q.matrixWorld);nm.getNormalMatrix(mt);const a=ge.attributes.position,b=ge.attributes.normal,c=q.material.color;
+        for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(mt);P.push(v.x,v.y,v.z);v.fromBufferAttribute(b,i).applyMatrix3(nm).normalize();Nn.push(v.x,v.y,v.z);C.push(c.r,c.g,c.b);}ge.dispose();}
+      q.children.forEach(walk);})(root);
+    const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));o.setAttribute('color',new T.Float32BufferAttribute(C,3));o.userData.keep=true;return o;}
+  const foodGeo={};
+  function buildFood(m){if(CH!==2)return buildFood0(m);let G=foodGeo[m.kind];
+    if(!G){const o=buildFood0(m);G=foodGeo[m.kind]={};for(const k in o.faces){for(const j in o.faces)o.faces[j].visible=j===k;G[k]=bake(o.g);}}
+    const g=new T.Group(),faces={};for(const k in G){const q=new T.Mesh(G[k],bakeM);faces[k]=q;g.add(q);}g.add(blob());return{g,faces,cracks:[],sq:0,last:m.chunk};}
+  const towGeo={};
+  function lightTower(t,o){const key=t.type+t.lv;let G=towGeo[key];if(!G)G=towGeo[key]={pad:bake(o.g,[o.body,o.ringF,o.ringE]),body:null};
+    if(!G.body){const sc=o.body.scale.clone(),ps=o.body.position.clone();G.body=bake(o.body,o.jaw?[o.jaw]:[]);o.body.scale.copy(sc);o.body.position.copy(ps);}
+    for(const q of o.g.children.slice())if(q!==o.body&&q!==o.ringF&&q!==o.ringE)o.g.remove(q);for(const q of o.body.children.slice())if(q!==o.jaw)o.body.remove(q);
+    const a=new T.Mesh(G.pad,bakeM),b=new T.Mesh(G.body,bakeM);a.receiveShadow=true;b.castShadow=true;o.g.add(a);o.body.add(b);return o;}
+  function buildFood0(m){const g=new T.Group(),k=m.kind;let fy=1,fz=.95,fs=5;
     if(k==='rice'){g.add(ball('#fffaf0',1,0,1,0,1,.95,1,{roughness:.6}));for(let i=0;i<7;i++){const a=i*2.4,b=.3+i*.15;g.add(ball('#ffffff',.32,Math.cos(a)*.75*Math.sin(b+1),1+Math.cos(b+1)*.6,Math.sin(a)*.75*Math.sin(b+1)-.1,1.4,.8,.8));}}
     else if(k==='bread'){g.add(ball('#f0c27c',1,0,.8,0,1.2,.8,1));g.add(ball('#c9843e',1,0,.92,0,1.18,.62,.98));fy=.85;}
     else if(k==='cake'){g.add(ball('#fbeef2',1,0,.75,0,1.15,.75,1,{roughness:.4}));g.add(ball('#ffffff',.5,-.3,1.25,-.1,1,.3,.8));g.add(ball('#ff9ab8',.16,.35,1.35,.3));fy=.8;fz=.98;}
@@ -5177,11 +5206,17 @@ var R3=(function(){
       g.add(ball('#f3cfc6',.25,-.4,1.5,-.3),ball('#f3cfc6',.2,.45,1.3,-.5));
       if(k==='steak'){const bn=cyl('#fff6e8',.12,.12,1.2,.9,1.1,-.2,12);bn.rotation.z=1.1;g.add(bn,ball('#fff6e8',.2,1.4,1.4,-.3),ball('#fff6e8',.2,1.4,1.25,-.1));
         g.add(cyl('#ffd54a',.25,.32,.28,0,1.95,0,5,{metalness:.6,roughness:.3}));fy=1.05;fz=.9;fs=4.2;}}
+    else if(k==='egg'){g.add(ball('#ffe6c4',1,0,1.05,0,.85,1.1,.85,{roughness:.4}));fy=1.05;fz=.82;}
+    else if(k==='tofu'){const bx=new T.Mesh(new T.BoxGeometry(1.8,1.4,1.5),M('#fffbea',{roughness:.7}));bx.position.y=.75;g.add(bx);fy=.8;fz=.78;}
+    else if(k==='butter'){const bx=new T.Mesh(new T.BoxGeometry(2,1,1.4),M('#ffd84a',{roughness:.3}));bx.position.y=.55;g.add(bx);fy=.6;fz=.74;fs=4.5;}
     else if(k==='germ'){g.add(ball('#7fd04a',1,0,1,0));for(let i=0;i<10;i++){const a=i*2.4,b=Math.acos(1-2*(i+.5)/10);const s=ball('#4e9a1a',.16,Math.cos(a)*Math.sin(b),1+Math.cos(b),Math.sin(a)*Math.sin(b));g.add(s);}}
     else g.add(ball('#ffffff',1,0,1,0));
     const faces={angry:face(g,fy,fz,fs,'angry'),scared:face(g,fy,fz,fs,'scared'),'':face(g,fy,fz,fs,'')};
     const cracks=crackSet(g,fz+.02);
     return{g,faces,cracks,sq:0,last:m.chunk};}
+  // 챕터 2는 음식이 아주 많아서, 진짜 그림자 대신 동그란 그늘로 가볍게
+  const blobM=new T.MeshBasicMaterial({color:'#5a1a20',transparent:true,opacity:.28,depthWrite:false}),blobG=new T.CircleGeometry(1.1,20);function blob(){const q=new T.Mesh(blobG,blobM);q.rotation.x=-Math.PI/2;q.position.y=.12;return q;}
+  function trash(o){scene.remove(o);o.traverse(q=>{if(q.geometry&&q.geometry!==SPH&&q.geometry!==blobG&&!q.geometry.userData.keep)q.geometry.dispose();});}
   const monObj=new Map();
   function syncMons(dt){const seen=new Set();if(!S)return;
     for(const m of S.mons){seen.add(m);let o=monObj.get(m);if(!o){o=buildFood(m);scene.add(o.g);monObj.set(m,o);}
@@ -5197,7 +5232,7 @@ var R3=(function(){
       const mood=KIND[m.kind].boss?'angry':hurtM?'scared':(m.size===1&&N(m)!=='germ')?'':'angry';
       for(const k in o.faces)o.faces[k].visible=k===mood;
       const f=m.maxChunk?1-m.chunk/m.maxChunk:0,nc=m.maxChunk&&m.chunk<m.maxChunk?(f>.66?3:f>.33?2:1):0;o.cracks.forEach((c,i)=>c.visible=i<nc);}
-    for(const[m,o]of monObj)if(!seen.has(m)){scene.remove(o.g);monObj.delete(m);}}
+    for(const[m,o]of monObj)if(!seen.has(m)){trash(o.g);monObj.delete(m);}}
 
   // ---------------- 탑 ----------------
   const C='#fbfaf4',EN={roughness:.28};
@@ -5249,7 +5284,18 @@ var R3=(function(){
     const n=lv===1?2:3;for(let i=0;i<n;i++){const c=cyl('#e8607a',.13,.13,.62,0,.14+(i===2?.2:0),(i===2?0:(i?.13:-.13)),16,{roughness:.45});c.rotation.z=Math.PI/2;body.add(c);
       for(let j=-2;j<=2;j++){const r=new T.Mesh(new T.TorusGeometry(.13,.018,6,18),M('#ffb0c0'));r.rotation.y=Math.PI/2;r.position.set(j*.12,c.position.y,c.position.z);body.add(r);}}
     face(body,lv===1?.2:.38,lv===1?.27:.2,.9,'angry');if(lv===3)crown(body,.55);return Object.assign({g,body,kind:'off'},rings(g,'#ffb0c0','#ffd0dc'));}
-  function buildTower(t){if(isJaw(t))return buildJaw(t);if(t.type==='acid')return buildAcid(t);if(t.type==='pep')return buildPep(t);if(t.type==='mus')return buildMus(t);const o=buildGland(t);o.always=true;return o;}
+  // 점액샘: 물방울 같은 끈끈한 덩어리 + 옆으로 흘러내리는 점액
+  function buildMuc(t){const g=new T.Group(),lv=t.lv,sc=[.9,1,1.12][lv-1];padS(g);const body=new T.Group();body.position.y=.21;body.scale.setScalar(sc);g.add(body);const O={roughness:.12};
+    body.add(ball('#8fe6d8',.28,0,.28,0,1,1.1,1,O),ball('#c9fff5',.12,0,.6,0,1,1.2,1,O));for(let i=0;i<7;i++){const a=i/7*Math.PI*2;body.add(ball('#c9fff5',.11,Math.cos(a)*.27,.06+(i%2)*.05,Math.sin(a)*.27,1,.8,1,O));}
+    face(body,.32,.26,1,'');if(lv===3)crown(body,.76);return Object.assign({g,body,kind:'off'},rings(g,'#8fe6d8','#d8fff6'));}
+  // 위벽 보호 표시: 점액이 닿은 길은 맑게, 안 닿은 길은 빨갛게
+  let wallM=null;
+  function wall(A,show){if(CH!==2)return;if(!wallM){const pos=[],idx=[];for(let i=0;i<A.length;i++){const p=atS(i*20),nx=-p.tz,nz=p.tx;pos.push(p.x+nx*.5,.062,p.z+nz*.5,p.x-nx*.5,.062,p.z-nz*.5);if(i<A.length-1){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}}
+      const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(pos,3));q.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(A.length*6),3));q.setIndex(idx);
+      wallM=new T.Mesh(q,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));wallM.frustumCulled=false;stom.add(wallM);}
+    wallM.visible=show;if(!show)return;const c=wallM.geometry.attributes.color;A.forEach((ok,i)=>{const v=ok?[.6,1,.92]:[.95,.03,.06];c.setXYZ(i*2,...v);c.setXYZ(i*2+1,...v);});c.needsUpdate=true;}
+  function buildTower(t){const o=buildTower0(t);return CH===2?lightTower(t,o):o;}
+  function buildTower0(t){if(t.type==='muc')return buildMuc(t);if(isJaw(t))return buildJaw(t);if(t.type==='acid')return buildAcid(t);if(t.type==='pep')return buildPep(t);if(t.type==='mus')return buildMus(t);const o=buildGland(t);o.always=true;return o;}
   const towObj=new Map();
   function syncTowers(){const seen=new Set();if(!S)return;
     for(const t of S.towers){seen.add(t);const key=t.type+t.lv;let o=towObj.get(t);
@@ -5284,11 +5330,11 @@ var R3=(function(){
       o.position.set(b.x*U,(b.h0||.6)*(1-pg)+ht*pg+Math.sin(pg*Math.PI)*.45,b.y*U);}
     for(const[b,o]of shotObj)if(!seen.has(b)){scene.remove(o);shotObj.delete(b);}}
   // 바닥에 퍼지는 효과
-  const partObj=new Map();const FLATCOL={splash:'#9ad8ff',acidsplash:'#b8f060',quake:'#fff2d0',wave:'#ffc8d8',bomb:'#9ad8ff'};
+  const partObj=new Map();const FLATCOL={splash:'#9ad8ff',acidsplash:'#b8f060',quake:'#fff2d0',wave:'#ffc8d8',bomb:'#9ad8ff',abomb:'#b8f060'};
   function syncParts(){const seen=new Set();if(!S)return;
     for(const p of S.parts){if(!FLATCOL[p.type])continue;seen.add(p);let o=partObj.get(p);
       if(!o){const ringy=p.type==='quake'||p.type==='wave';o=new T.Mesh(ringy?new T.RingGeometry(.85,1,48):new T.CircleGeometry(1,40),new T.MeshBasicMaterial({color:FLATCOL[p.type],transparent:true,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(p.x*U,.09,p.y*U);scene.add(o);partObj.set(p,o);}
-      const k=p.life/p.max,base=p.type==='bomb'?1.2:p.type==='quake'?.6:p.type==='wave'?(p.r||100)*U:.45,s=p.type==='wave'?base*(1-k*.6):base*(1.3-k*.5);o.scale.setScalar(s);o.material.opacity=(p.type==='quake'||p.type==='wave'?.9:.5)*k;}
+      const k=p.life/p.max,base=p.type==='bomb'||p.type==='abomb'?1.2:p.type==='quake'?.6:p.type==='wave'?(p.r||100)*U:.45,s=p.type==='wave'?base*(1-k*.6):base*(1.3-k*.5);o.scale.setScalar(s);o.material.opacity=(p.type==='quake'||p.type==='wave'?.9:.5)*k;}
     for(const[p,o]of partObj)if(!seen.has(p)){scene.remove(o);partObj.delete(p);}}
 
   // ---------------- 카메라 ----------------
@@ -5296,7 +5342,7 @@ var R3=(function(){
   try{const sv=JSON.parse(localStorage.getItem('dd3dGameCam')||'null');if(sv){cam.th=sv[0];cam.ph=sv[1];cam.rad=sv[2];}}catch(e){}
   const VIEWS={def:[0,.55,14,6.3,3.7],top:[0,.06,15,6.3,3.7],low:[-.35,1.05,11],mouth:[0,.55,14,6.3,3.7],stom:[0,.55,11.5,16.05,3.6]};
   const VIEWS_ALL={def:[0,.5,24.5,9.75,2.25],top:[0,.06,24,9.3,3.1]};let wasRev=false;
-  function view(k){const v=(S&&S.revealed&&VIEWS_ALL[k])||VIEWS[k];goal=v;}
+  function view(k){const v=(S&&S.revealed&&CH!==2&&VIEWS_ALL[k])||VIEWS[k];goal=v;}
   function placeCam(){let tx=target.x,tz=target.z;if(S&&S.shake>0){tx+=(Math.random()-.5)*S.shake*.08;tz+=(Math.random()-.5)*S.shake*.08;}
     camera.position.set(tx+cam.rad*Math.sin(cam.ph)*Math.sin(cam.th),cam.rad*Math.cos(cam.ph),tz+cam.rad*Math.sin(cam.ph)*Math.cos(cam.th));camera.lookAt(tx,0,tz);}
   let saveT=0;
@@ -5326,13 +5372,14 @@ var R3=(function(){
     pick(sx,sy){ray.setFromCamera({x:sx/W*2-1,y:-(sy/H*2-1)},camera);return ray.ray.intersectPlane(plane,hit)?[hit.x/U,hit.z/U]:[-9999,-9999];},
     proj(x,y,h){tmp.set(x*U,h||0,y*U).project(camera);return[(tmp.x+1)/2*W,(1-tmp.y)/2*H];},
     pxScale(x,y){const a=this.proj(x,y,0),b=this.proj(x+100,y,0);return Math.hypot(b[0]-a[0],b[1]-a[1])/100;},
-    frame(dt){const rv=!!(S&&S.revealed);if(rv!==wasRev){wasRev=rv;stom.visible=rv;box.classList.toggle('rev',rv);view('def');}
+    wall,
+    frame(dt){const rv=!!(S&&S.revealed)&&CH!==2;if(rv!==wasRev){wasRev=rv;stom.visible=rv;box.classList.toggle('rev',rv);view('def');}
       if(goal){cam.th+=(goal[0]-cam.th)*.1;cam.ph+=(goal[1]-cam.ph)*.1;cam.rad+=(goal[2]-cam.rad)*.1;if(goal.length>3){target.x+=(goal[3]-target.x)*.1;target.z+=(goal[4]-target.z)*.1;}
         if(Math.abs(goal[1]-cam.ph)<.002&&Math.abs(goal[2]-cam.rad)<.01&&(goal.length<4||Math.abs(goal[3]-target.x)<.01))goal=null;}
       placeCam();syncUI();saveT+=dt;if(saveT>1){saveT=0;try{localStorage.setItem('dd3dGameCam',JSON.stringify([cam.th,cam.ph,cam.rad]));}catch(e){}}
       syncMons(dt);syncTowers();syncGhost();syncShots();syncParts();renderer.render(scene,camera);},
     snap(k){view(k);cam.th=goal[0];cam.ph=goal[1];cam.rad=goal[2];if(goal.length>3){target.x=goal[3];target.z=goal[4];}goal=null;},
-    camera,scene};
+    camera,scene,renderer};
 })();
 R3.resize();
 
@@ -5380,7 +5427,7 @@ function reveal(){S.revealed=true;S.hold=true;S.cine={t:0};S.energy+=150;setShop
 // ---------------- 3번째 판: 손으로 썰기 안내 ----------------
 // 큰 음식(왕 밥) 하나를 넣고, 잘 보이는 곳에 오면 멈춘 뒤 손가락으로 쓱 그어 자르게 해요.
 const SLICE_MSG='<span style="font-size:19px">🔪 큰 음식물은 <b>소화 효소가 잘 작동하지 않아</b> 잘게 부숴야 해요.</span><br>손으로 음식물을 잘라 봅시다! 큰 밥 위를 <b>손가락(마우스)으로 쓱 그어</b> 봐.<br><small style="color:#f0d0dc">잘게 쪼갤수록 침(효소)이 닿는 면이 넓어져 더 빨리 녹아요.</small>';
-function sliceWatch(){if(S.noGuide||S.seen.sliceTut===2)return;
+function sliceWatch(){if(CH===2||S.noGuide||S.seen.sliceTut===2)return;
   if(!S.seen.sliceTut&&S.wave>=2&&S.state==='wave'){S.seen.sliceTut=1;const m=mkMon('rice',4,0,'m');m.maxChunk=m.chunk=10;m.tut=true;S.mons.push(m);S.sliceMon=m;for(const q of S.queue)q.t+=7;
     toast('⚠ 엄청 큰 밥 덩어리가 들어와!',true);return;}
   const m=S.sliceMon;if(!m)return;
@@ -5408,7 +5455,7 @@ function drawSlice(){const m=S.slice.m;if(m.dead)return;const p=monPos(m),r=monR
 function render(){g.setTransform(res,0,0,res,0,0);g.clearRect(0,0,W,H);const P=(x,y,h)=>R3.proj(x,y,h);
   // 장소 이름
   const lab=(s,x,y,h,sz,c)=>{const p=P(x,y,h||0);txt(s,p[0],p[1],sz||17,c||'#fff',null,'#1c0a12',4);};
-  lab('목구멍',THROAT[0]-105,THROAT[1]+8);
+  if(CH!==2)lab('목구멍',THROAT[0]-105,THROAT[1]+8);
   if(S.revealed){lab('식도',ESO[0]+80,ESO[1]);lab('유문',PYL[0]-100,PYL[1]-6);lab('→ 작은창자',PYL[0]-100,PYL[1]+34,0,13);
     for(const t of S.towers)if(t.type==='pep'&&!pepOn(t)){const p=P(t.x,t.y,.9);txt('z',p[0]+18,p[1]-6+Math.sin(S.time*2)*3,16,'#fff',null,INK);txt('Z',p[0]+32,p[1]-24+Math.sin(S.time*2+1)*3,22,'#fff',null,INK);}}
   // 탑: 별 표시, 화끈·침줄줄
@@ -5437,6 +5484,7 @@ function render(){g.setTransform(res,0,0,res,0,0);g.clearRect(0,0,W,H);const P=(
     else if(p.type==='slash'){g.save();g.translate(sp[0],sp[1]);g.rotate(p.a);g.globalAlpha=k;g.beginPath();g.moveTo(-26,-6);g.quadraticCurveTo(0,8,26,-6);g.lineWidth=6;g.strokeStyle='#fff';g.lineCap='round';g.stroke();g.lineWidth=2;g.strokeStyle='#9ad8ff';g.stroke();g.restore();}
     else if(p.type==='bite'){g.save();g.globalAlpha=k;burst(sp[0],sp[1],14+(1-k)*20,['#e8c8ff','#c08aff','#fff']);g.restore();}
     else if(p.type==='burst'){g.save();g.globalAlpha=k;burst(sp[0],sp[1],18+(1-k)*24,['#ffd08a','#ff9a3a','#fff']);g.restore();}}
+  if(CH===2)hud2();
   // 손가락 긋기 자국
   if(S.trail.length>1){g.save();g.lineCap='round';g.lineJoin='round';g.beginPath();S.trail.forEach((p,i)=>{const s=p.length>3?[p[2],p[3]]:P(p[0],p[1],.2);i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);});
     g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=22;g.stroke();g.strokeStyle='#fff';g.lineWidth=6;g.stroke();g.restore();}
@@ -5450,7 +5498,230 @@ function render(){g.setTransform(res,0,0,res,0,0);g.clearRect(0,0,W,H);const P=(
   if(S.state==='build'&&S.next>0&&!S.hold){const n=Math.ceil(S.next);g.save();g.globalAlpha=.95;frame(8,64,250,42);txt(`다음 음식까지 ${n}초`,133,86,22,n<=3?'#ffd640':'#fff',null,'#1c0a12',4);g.restore();}
   frame(8,8,430,50);txt('❤',36,34,24,'#ff4466',null,'#1c0a12',4);txt(''+S.hearts,58,34,22,'#fff','left','#1c0a12',4);
   txt('⚡',124,34,24,'#ffd640',null,'#1c0a12',4);txt(''+Math.floor(S.energy),144,34,22,'#fff','left','#1c0a12',4);
-  ell(262,33,20,20);g.fillStyle='#2a1420';g.fill();ink(3,'#8a6070');drawGuide();txt('🍚',262,34,20,'#fff');txt(`음식 ${Math.min(S.wave+(S.state==='wave'?1:0),WAVES.length)}/${WAVES.length}`,292,34,20,'#fff','left','#1c0a12',4);}
+  ell(262,33,20,20);g.fillStyle='#2a1420';g.fill();ink(3,'#8a6070');drawGuide();txt(CH===2?'🥩':'🍚',262,34,20,'#fff');txt(`음식 ${Math.min(S.wave+(S.state==='wave'?1:0),WAVES.length)}/${WAVES.length}`,292,34,20,'#fff','left','#1c0a12',4);}
+
+// =====================================================================
+// 챕터 나누기 + 챕터 2 '위' 규칙
+// CH(챕터 번호)는 주소 꼬리 #ch=2 로 정해져요 (build3d.py가 맨 앞에 넣음).
+//   1 = 입(10판) · 2 = 위(15판) · 4 = 예전 '입+위' 15판(준비 중, 확인용으로만 열림)
+// 챕터 2는 아래에서 규칙 함수들을 위 전용으로 바꿔 끼워요.
+// =====================================================================
+const CH_INFO=[
+  {n:1,icon:'👄',name:'입',sub:'자르고 침으로 녹이기',ready:true},
+  {n:2,icon:'🫃',name:'위',sub:'위산 · 펩신 · 근육',ready:true},
+  {n:3,icon:'〰️',name:'소장',sub:'분해하고 흡수하기'},
+  {n:4,icon:'👄🫃',name:'입 + 위',sub:'두 곳을 한꺼번에'},
+  {n:5,icon:'〰️💧',name:'소장 + 대장',sub:'영양소와 물 흡수'},
+  {n:6,icon:'🧍',name:'전부!',sub:'입부터 끝까지'}];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+function chCleared(){return +store.get('ddCleared','0');}
+function chOpen(n){return CH_INFO[n-1].ready&&(n===1||store.get('ddAll','0')==='1'||chCleared()>=n-1);}
+function goCh(n){if(n===CH){document.getElementById('ovTitle').classList.remove('show');document.getElementById('ovEnd').classList.remove('show');newGame();snd('wave');return;}
+  location.hash='ch='+n+'&go=1';location.reload();}
+function goMenu(){location.hash='';location.reload();}
+function drawChapters(){const box=document.getElementById('chs');box.innerHTML='';
+  for(const c of CH_INFO){const ok=chOpen(c.n),b=document.createElement('button');b.className='dk chb'+(ok?' ok':'');b.disabled=!ok;
+    b.innerHTML=`<small>챕터 ${c.n}${chCleared()>=c.n?' ✅':''}</small><span>${ok?c.icon:'🔒'}</span><b>${c.name}</b><i>${c.ready?(ok?c.sub:`챕터 ${c.n-1}을 깨면 열려요`):'준비 중'}</i>`;b.onclick=()=>goCh(c.n);box.appendChild(b);}
+  document.getElementById('chAll').textContent=store.get('ddAll','0')==='1'?'🔓 전체 열림 (누르면 원래대로)':'🔑 선생님용: 전체 열기';}
+document.getElementById('chAll').onclick=()=>{store.set('ddAll',store.get('ddAll','0')==='1'?'0':'1');drawChapters();};
+document.getElementById('btnMenu').onclick=goMenu;
+drawChapters();
+
+// 끝 화면: 깬 챕터 기억 + 다음 챕터·고르기 단추
+const _finish=finish;finish=function(win){(CH===2?finish2:_finish)(win);if(win&&CH<3&&!S.bot)store.set('ddCleared',String(Math.max(chCleared(),CH)));
+  const row=document.querySelector('#endPanel .row');if(!row)return;
+  if(win&&CH===1){const n=document.createElement('button');n.className='dk big';n.textContent='▶ 챕터 2 위로!';n.onclick=()=>goCh(2);row.prepend(n);document.getElementById('eAgain').classList.remove('big');}
+  const m=document.createElement('button');m.className='dk';m.textContent='📖 챕터 고르기';m.onclick=goMenu;row.appendChild(m);};
+
+if(CH===1)WAVES.length=10;
+
+// ================= 챕터 2: 위 =================
+// ---- 새 음식 ----
+function eggD(x,y,r){shadow(x,y,r);ell(x,y,r*.85,r*1.05);g.fillStyle=rgrad(x,y,r*1.1,['#fffaf0','#ffe6c4','#dcae7c']);g.fill();ink(3);eyes(x,y+r*.1,r*.8,'');}
+function tofuD(x,y,r){shadow(x,y,r);rr(x-r,y-r*.8,r*2,r*1.65,r*.25);g.fillStyle=grad(0,y-r,0,y+r,['#fffef6','#ece2c6']);g.fill();ink(3);eyes(x,y,r*.8,'');}
+Object.assign(KIND,{
+  egg:{name:'달걀',nut:'protein',spd:74,chunk:0,chem:.6,draw:eggD,col:'#ffe6c4'},
+  tofu:{name:'두부',nut:'protein',spd:50,chunk:0,chem:.5,draw:tofuD,col:'#fffef6'},
+  butter:{name:'버터',nut:'fat',spd:50,chunk:0,chem:0,draw:butter,col:'#ffe27a'}});
+// ---- 점액샘 그림 (카드용) ----
+function mucT(x,y,l){padBase(x,y);const by=y-16;ell(x,by-20,30,28);g.fillStyle=rgrad(x,by-20,32,['#ffffff','#bff3ea','#4fb8a8']);g.fill();ink(3);
+  for(const[a,b,r]of[[-24,-2,10],[24,-2,10],[0,6,11]]){ell(x+a,by+b,r,r*.9);g.fillStyle='#d8fff6';g.fill();ink(2.5);}faceT(x,by-22,26,'grin');lvStars(x,y+24,l);}
+
+// ---- 난이도 숫자 (여기만 고치면 돼요) ----
+const C2={
+  energy:200,          // 시작 에너지
+  pepTime:5,           // 펩신이 묻어 있는 시간(초)
+  pepDps:3.2,          // 펩신 한 겹이 1초에 녹이는 양 (★마다 1.6배, 2.4배)
+  mix:[1.5,2,2.5],     // 위 근육 ★1·★2·★3 녹는 속도 배율
+  autoGap:12,          // 11판부터: 음식이 다 들어온 뒤 다음 판이 저절로 이어지는 시간(초)
+  wallFrom:8,          // 위벽이 헐기 시작하는 판 (8 = 9번째 판)
+  wallEase:[.3,.5,.7], // 9·10·11판은 약하게
+  bonus:w=>40+14*w};   // 판 끝 보너스
+const WAVES2=[
+  [['meat',2,5,2.2]],
+  [['meat',2,8,1.8]],
+  [['meat',2,10,1.4],['meat',3,2,5]],
+  [['meat',2,8,1.6],['rice',2,6,2],['butter',2,5,2.4]],
+  [['meat',3,6,2.8],['meat',2,6,2]],
+  [['egg',2,14,1],['meat',3,3,4]],
+  [['germ',1,6,2.4],['meat',2,9,1.6]],
+  [['meat',3,8,2],['germ',1,10,1.6],['egg',2,8,1.6]],
+  [['meat',2,14,1.2],['meat',3,5,2.6],['germ',1,7,2]],
+  [['meat',4,3,6],['meat',2,12,1.4],['rice',3,4,3]],
+  [['tofu',2,26,.7],['germ',1,10,1.6]],
+  [['germ',1,20,.9],['egg',2,20,.9],['butter',2,5,2.4]],
+  [['meat',3,16,1.2],['tofu',2,18,.9],['rice',2,6,2]],
+  [['meat',4,5,3.6],['egg',2,20,.9],['germ',1,16,1.1],['tofu',2,12,1.4]],
+  [['meat',3,16,1.2],['tofu',2,20,.9],['germ',1,16,1.2],['egg',2,14,1.3],['steak',4,1,1]]];
+const HPMUL2=[1,1.1,1.25,1.4,1.6,1.85,2.1,2.35,2.7,3,3.3,3.6,3.9,4.2,4.4];
+const LESSON_WAVE=[1,4,6,8]; // 새 탑·새 원리가 나오는 판: 앞 판이 완전히 끝나야 시작
+
+// ---- 발견 카드 ----
+const CARDS={
+  sleep:['😴','펩신은 혼자서는 일을 못 해요','위산이 없으면 펩신은 단백질을 분해하지 못해요. <b>위산샘</b> 카드가 열렸어요!'],
+  wake:['🧪','펩신은 산성에서 일해요','위산(염산)이 위 속을 산성으로 만들어 주니까 펩신이 깨어났어요!'],
+  piece:['🥩','단백질이 더 작게 분해돼요','펩신이 묻은 단백질은 조금씩 녹아 작은 조각이 돼요. 더 작게 분해되는 곳은 소장이에요.'],
+  only:['🔑','효소는 정해진 영양소만 분해해요','펩신은 단백질만! 밥(녹말)과 버터(지방)는 위에서 펩신에 분해되지 않고 지나가요.'],
+  mix:['💪','섞어 주면 소화가 더 잘돼요','위 근육이 꿈틀꿈틀 움직이면 음식과 위액이 골고루 섞여요.'],
+  stay:['⏳','음식은 위에 오래 머물러요','실제로는 몇 시간 동안 머무르며 천천히 소화돼요. 그래서 이 길도 길어요!'],
+  germ:['🦠','위산은 세균도 없애요','펩신이 일하게 돕는 것 말고도, 위산은 음식에 섞여 온 세균을 없애요.'],
+  wall:['🛡️','점액이 위벽을 지켜요','위산은 아주 강해요. 위벽이 다치지 않는 건 점액이 <b>전체를</b> 덮고 있기 때문이에요.']};
+const lesEl=document.createElement('div');lesEl.className='dk';lesEl.id='les';stage.appendChild(lesEl);
+function found(k){return S.found.includes(k);}
+function lesson(k,then){if(found(k))return;S.found.push(k);if(S.noGuide){if(then)then(true);return;}
+  const c=CARDS[k];S.hold=true;S.lesson=k;hidePop();S.placing=null;S.ghost=null;S.dragging=null;S.swipe=false;S.trail=[];S.menu=null;endGuide();snd('wave');
+  lesEl.innerHTML=`<small>🔎 발견 카드 ${S.found.length}/${Object.keys(CARDS).length}</small><h3>${c[0]} ${c[1]}</h3><p>${c[2]}</p><button class="dk big">알겠어!</button>`;
+  lesEl.style.display='block';lesEl.querySelector('button').onclick=()=>{lesEl.style.display='none';S.lesson=null;if(then)then();else S.hold=false;updUI();};updUI();}
+// 가장 가까운 '세울 수 있는 자리'
+function nearSpot(type,x,y){let b=null;for(let X=70;X<=1210;X+=5)for(let Y=110;Y<=630;Y+=10){const q=(X-x)**2+(Y-y)**2;if((!b||q<b.q)&&validSpot(type,X,Y))b={q,p:[X,Y]};}return b?b.p:[x,y];}
+function unlock(k){if(!S.unlock.includes(k)){S.unlock.push(k);setShop();updUI();}}
+function guide2(steps){if(S.noGuide)return;startGuide(steps);if(S.guide)S.guide.kind=S.hold?'s':'m';}
+const GO2={go:true,msg:'좋아! 준비됐으면 아래 <b>▶ 버튼</b>을 눌러.'};
+
+if(CH===2){
+  WAVES.splice(0,WAVES.length,...WAVES2);HPMUL.splice(0,HPMUL.length,...HPMUL2);
+  KIND.steak.spd=34;KIND.steak.boss.hp=420;
+  Object.assign(TDEF.acid,{desc:'펩신 깨우기'});Object.assign(TDEF.pep,{desc:'묻혀서 녹여요',spdTxt:'묻히기'});Object.assign(TDEF.mus,{desc:'섞어 줘요'});
+  for(const c of shop.children)c.querySelector('small').textContent=TDEF[c.dataset.k].desc;
+  document.getElementById('sk1').firstChild.nodeValue='🧪';document.querySelector('#sk1 span').textContent='위산';
+  document.getElementById('sk2').firstChild.nodeValue='💪';document.querySelector('#sk2 span').textContent='꿈틀';
+  document.getElementById('cam3').classList.remove('open'); // 오른쪽 위 길을 가려서 접어 두고 시작
+  zoneOf=()=>'s';canChop=()=>false;showTut=()=>{hand.style.display='none';};
+
+  const _new=newGame;newGame=function(){_new();endGuide();lesEl.style.display='none';
+    Object.assign(S,{revealed:true,energy:C2.energy,unlock:['pep'],found:[],lesson:null,wall:100,cov:0,covA:[],covT:0,autoT:0,next:30});setShop();updUI();
+    guide2([{card:'pep',spot:nearSpot('pep',215,330),msg:'여기는 <b>위</b>야! 잘게 씹힌 고기(단백질)가 내려와.<br><b>펩신 카드를 끌어서</b> 반짝이는 자리에 놓아 봐.'},GO2]);};
+  setShop=function(){const u=S&&S.unlock||[];shop.classList.toggle('compact',u.length>3);for(const c of shop.children)c.classList.toggle('hide',!u.includes(c.dataset.k));document.getElementById('go').classList.remove('right');};
+
+  // 음식: 이미 씹혀서 들어오니까 바로 위 길로, 단백질만 녹일 체력이 있어요
+  const _mk=mkMon;mkMon=function(kind,size,d,zone,hm){const m=_mk(kind,size,d,'s',hm);m.maxChunk=m.chunk=0;m.maxChem=m.chem=0;m.pep=0;m.pepT=0;m.pepM=1;m.mixM=1;
+    if(N(m)==='protein')m.maxChem=m.chem=KIND[kind].boss?KIND[kind].boss.hp*m.hm*.35:PCHEM[size]*(KIND[kind].chem||1)*m.hm;
+    if(m.maxHp)m.maxHp=m.hp=KIND[kind].hp*m.hm;return m;};
+  // 펩신 묻히기 (3겹까지)
+  pepsinBite=function(m,amt){if(m.dead||N(m)!=='protein')return;const mul=amt/TDEF.pep.dmg;m.pepM=m.pepT>0?Math.max(m.pepM,mul):mul;m.pep=Math.min(3,(m.pepT>0?m.pep:0)+1);m.pepT=C2.pepTime;const p=monPos(m);parts(p[0],p[1],2,'spark','#d8b0ff');S.woke=true;};
+  // 계속 녹기: 큰 것 → 중간 → 작은 것 → 단백질 조각
+  function melt(m,dt){if(m.pepT<=0){m.pep=0;return;}m.pepT-=dt;
+    m.chem-=C2.pepDps*m.pep*m.pepM*(KIND[m.kind].boss?.5:SURF[m.size])*(m.mix>0?m.mixM:1)*dt;if(m.chem>0)return;const p=monPos(m);
+    if(KIND[m.kind].boss){m.dead=true;for(let i=0;i<4;i++){const c=mkMon('meat',3,Math.max(1,m.d+(i-1.5)*26),'s',m.hm);S.mons.push(c);}gain(40,p);addFloat('쩌억!',p[0],p[1]-50,'#ffe080',34);snd('crunch');S.shake=.8;return;}
+    if(m.size>1){m.size--;m.maxChem=m.chem=PCHEM[m.size]*(KIND[m.kind].chem||1)*m.hm;gain(3,p);parts(p[0],p[1],6,'crumb',KIND[m.kind].col);addFloat('사르르~',p[0],p[1]-34,'#ecd8ff',17);snd('bite');return;}
+    m.dead=true;S.stat.peptide++;gain(7,p);parts(p[0],p[1],8,'spark','#e8c8ff');addFloat('단백질 조각!',p[0],p[1]-30,'#ecd8ff',19);snd('spark');}
+  // 탑이 고르는 목표
+  pickTarget=function(t){if(t.type==='muc')return null;let L=inRange(t);
+    if(t.type==='acid')L=L.filter(m=>N(m)==='germ');
+    else if(t.type==='pep'){if(!pepOn(t))return null;L=L.filter(m=>N(m)==='protein');return L.sort((a,b)=>(a.pep-b.pep)||(a.pepT-b.pepT)||(b.d-a.d))[0]||null;}
+    else if(t.type==='mus')L=L.filter(m=>N(m)==='protein');
+    return L.sort((a,b)=>b.d-a.d)[0]||null;};
+  const _hit=hitNow;hitNow=function(t,ph,D,mul){if(t.type!=='mus')return _hit(t,ph,D,mul);
+    S.parts.push({x:t.x,y:t.y-10,life:.5,max:.5,type:'wave',r:tRange(t)});const f=C2.mix[t.lv-1];
+    for(const m of inRange(t))if(N(m)!=='germ'){m.mixM=m.mix>0?Math.max(m.mixM,f):f;m.mix=1.8;if(m.pep>0)S.mixed=true;}};
+
+  // 위벽 보호: 길을 20px마다 나눠 점액이 닿는지 봄
+  const COVN=Math.floor(PS.LEN/20)+1,COVP=[];for(let i=0;i<COVN;i++)COVP.push(posOn(PS,i*20));
+  calcCov=function(){const L=S.towers.filter(t=>t.type==='muc').map(t=>[t.x,t.y,tRange(t)**2]);let n=0;S.covA=COVP.map(p=>{const ok=L.some(q=>(p[0]-q[0])**2+(p[1]-q[1])**2<=q[2]);if(ok)n++;return ok;});S.cov=n/COVN;};
+  function wallTick(dt){if(S.wave<C2.wallFrom||S.state!=='wave')return;const bare=1-S.cov;
+    if(bare<=.1){S.wall=Math.min(100,S.wall+3*dt);return;}
+    const ac=S.towers.filter(t=>t.type==='acid').length;S.wall-=bare*(2+.6*ac)*(C2.wallEase[S.wave-C2.wallFrom]||1)*dt;
+    if(S.wall<50)once('wallwarn','⚠ 위벽이 헐고 있어! 빨간 길에도 점액샘을 세워 90%를 넘겨 봐.',true);
+    if(S.wall<=0){S.wall=60;const i=S.covA.indexOf(false),p=COVP[Math.max(0,i)];hurt(1,'위벽이 따끔! ❤-1',p[0]+40,p[1],'upset');S.stat.wall=(S.stat.wall||0)+1;S.seen.wallwarn=0;}}
+  const _hurt=hurt;hurt=function(n,t,x,y,k){if(S.wave===0){addFloat('연습 판이라 괜찮아!',x-60,y,'#c8ffb0',20);return;}_hurt(n,t,x,y,k);};
+
+  // 한 틀
+  const _upd=update;update=function(dt){_upd(dt);if(S.hold||S.state==='win'||S.state==='lose')return;
+    for(const m of S.mons)if(!m.dead&&m.fall===0&&N(m)==='protein')melt(m,dt);S.mons=S.mons.filter(m=>!m.dead);
+    S.covT-=dt;if(S.covT<=0){S.covT=.3;calcCov();}wallTick(dt);if(S.state!=='wave')return;
+    // 밥·버터만 남았으면 끝까지 기다리지 않고 판을 끝냄
+    if(!S.queue.length&&S.mons.length&&(S.wave!==3||found('only'))&&S.mons.every(m=>N(m)==='starch'||N(m)==='fat')){endWave();return;}
+    // 발견 카드가 나올 때
+    if(!found('sleep')){const z=S.towers.find(t=>t.type==='pep'&&!pepOn(t)&&inRange(t).some(m=>N(m)==='protein'));
+      if(z||S.qt>25){unlock('acid');S.energy=Math.max(S.energy,TDEF.acid.cost);const pt=z||S.towers.find(t=>t.type==='pep');
+        lesson('sleep',()=>{if(S.noGuide)return;const s=nearSpot('acid',pt?pt.x:215,pt?pt.y-90:240);guide2([{card:'acid',spot:s,msg:'<b>위산샘</b>을 펩신 <b>바로 옆</b>에 세워서 깨워 보자!'},GO2]);});return;}}
+    if(S.woke&&found('sleep')&&!found('wake')){lesson('wake');return;}
+    if(S.stat.peptide>0&&S.wave>=1&&!found('piece')){lesson('piece');return;}
+    if(!found('only')&&S.wave>=3){const t=S.towers.find(t=>t.type==='pep'&&inRange(t).some(m=>N(m)==='starch'||N(m)==='fat'));if(t){lesson('only');return;}}
+    if(S.mixed&&!found('mix')){lesson('mix');return;}
+    if(S.wave>=5&&S.qt>4&&!found('stay')){lesson('stay');return;}
+    if(S.stat.germ>0&&!found('germ')){lesson('germ');return;}
+    // 11판부터는 음식이 계속 이어져 들어와요
+    if(S.wave>=9&&!S.queue.length&&canCallNext()){S.autoT+=dt;if(S.autoT>=C2.autoGap)nextIn(true);}else S.autoT=0;};
+
+  canCallNext=function(){return S.state==='wave'&&!S.hold&&S.wave+1<WAVES.length&&!LESSON_WAVE.includes(S.wave+1);};
+  function nextIn(auto){const b=C2.bonus(S.wave);S.energy+=b;S.wave++;S.autoT=0;for(const[k,s,n,gap]of WAVES[S.wave]){let tt=k==='steak'?8:0;for(let i=0;i<n;i++){S.queue.push({t:S.qt+.5+tt+(k==='germ'?6:0),k,s,h:HPMUL[S.wave]});tt+=gap;}}
+    S.queue.sort((a,b)=>a.t-b.t);toast(`${S.wave+1}번째 음식${auto?'이 이어서 들어와!':'도 바로 출발!'} 보너스 +${b}⚡`,true);snd('wave');waveNews(WAVES[S.wave]);updUI();}
+  callNext=function(){if(canCallNext())nextIn(false);};
+  waveNews=function(W0){const cnt={};for(const[k,,n]of W0)cnt[k]=(cnt[k]||0)+n;S.menu={t:0,items:Object.entries(cnt)};
+    const s={3:'🍚🧈 밥과 버터도 섞여 왔어. 펩신이 어떻게 하나 볼까?',5:'🥚 달걀은 빨라! 펩신을 여러 곳에 나눠 세워 봐.',6:'🦠 세균이 섞여 들어와! 펩신이 통할까?',9:'⚠ 왕 고기! 펩신을 3겹 묻히고 근육으로 섞자.',10:'⬜ 두부가 우르르! 이제 음식이 쉬지 않고 들어와.',14:'⚠ 보스 스테이크 대왕! 마지막 판이야!'}[S.wave];if(s)toast(s,true);};
+  endWave=function(){S.state='build';S.next=12;S.autoT=0;const b=C2.bonus(S.wave);S.wave++;S.energy+=b;
+    if(S.wave>=WAVES.length){finish(true);return;}toast(`${S.wave}번째 음식 끝! 보너스 +${b}⚡`,true);
+    const lastPep=S.towers.filter(t=>t.type==='pep'&&pepOn(t)).pop();
+    if(S.wave===4){unlock('mus');S.energy+=TDEF.mus.cost;if(!S.noGuide){S.next=30;const s=nearSpot('mus',(lastPep?lastPep.x:215)+170,lastPep?lastPep.y:360);
+      guide2([{card:'mus',spot:s,msg:'큰 고기가 몰려와! <b>위 근육</b> 카드가 열렸어.<br>펩신 <b>뒤쪽 길</b>에 세워서, 펩신이 묻은 고기를 주물러 줘.'},GO2]);}}
+    if(S.wave===8){unlock('muc');S.energy+=2*TDEF.muc.cost;S.next=45;calcCov();lesson('wall',()=>{if(S.noGuide)return;S.hold=false;
+      guide2([{card:'muc',spot:nearSpot('muc',215,360),msg:'<b>점액샘</b>은 범위가 아주 넓어. 몇 개만 <b>길 전체에 골고루</b> 나눠 세우면 돼!<br>빨간 길 = 아직 점액이 없는 곳'},{card:'muc',spot:nearSpot('muc',895,360),msg:'이번엔 <b>멀리 떨어진 곳</b>에 하나 더!<br>위쪽 <b>위벽 보호</b>가 90%를 넘으면 안전해.'},GO2]);});}
+    updUI();};
+
+  // 스킬
+  document.getElementById('sk1').onclick=()=>{if(!S||S.hold||(S.state!=='wave'&&S.state!=='build'))return;if(S.cd1>0){snd('no');return;}S.armed=!S.armed;if(S.armed)toast('위산을 뿌릴 곳을 눌러! 세균이 한꺼번에 사라져.',true);updUI();};
+  document.getElementById('sk2').onclick=()=>{if(!S||S.state!=='wave'||S.hold){toast('음식이 올 때 써 봐!',true);return;}if(S.cd2>0){snd('no');return;}S.cd2=30;S.shake=1;snd('acid');
+    for(const m of S.mons)if(N(m)!=='germ'){m.mixM=Math.max(m.mix>0?m.mixM:1,2);m.mix=4;}addFloat('꿈틀꿈틀~',640,330,'#ffc8d8',46);updUI();};
+  acidBomb=function(p){S.armed=false;S.cd1=15;S.parts.push({x:p[0],y:p[1],life:.6,max:.6,type:'abomb'});snd('acid');for(const m of S.mons){const q=monPos(m);if(m.fall===0&&Math.hypot(q[0]-p[0],q[1]-p[1])<130)acidHit(m,60);}updUI();};
+  const _pop=showPop;showPop=function(t){_pop(t);const D=TDEF[t.type],n=`${D.name} ${'★'.repeat(t.lv)}<br><small style="font-size:13px;color:#f0d0dc">`;
+    const s={pep:pepOn(t)?'3겹까지 묻혀서 계속 녹여요':'💤 위산샘이 가까이 있어야 해요',mus:`녹는 속도 ${C2.mix[t.lv-1]}배`,muc:'넓은 범위의 위벽을 덮어요',acid:'펩신을 깨우고 세균을 없애요'}[t.type];if(s)document.getElementById('popT').innerHTML=n+s+'</small>';};
+}
+var calcCov,acidBomb;
+function finish2(win){S.state=win?'win':'lose';hidePop();lesEl.style.display='none';endGuide();const st=win?(S.hearts>=17?3:S.hearts>=9?2:1):0;
+  const cards=S.found.map(k=>`<p>${CARDS[k][0]} ${CARDS[k][1]}</p>`).join('');
+  document.getElementById('endPanel').innerHTML=(win?`<h2>챕터 2 위 클리어!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>`:`<h2>배탈이 났어요!</h2><p>${S.wave+1}번째 음식에서 멈췄어요. ${S.stat.wall>2?'점액샘을 길 전체에 나눠 세워 봐요!':'펩신은 앞쪽에, 근육은 그 뒤에 세워 봐요!'}</p>`)
+    +`<p>❤ ${S.hearts} · 단백질 조각 ${S.stat.peptide} · 없앤 세균 ${S.stat.germ}</p><div class="learn two"><p class="h">🔎 내가 발견한 원리 ${S.found.length}/${Object.keys(CARDS).length}</p>${cards}</div>
+    <div class="row"><button class="dk big" id="eAgain">↺ 다시 ${win?'하기':'도전'}</button><a class="dk" href="../">🏠 게임방</a></div>`;
+  document.getElementById('ovEnd').classList.add('show');document.getElementById('eAgain').onclick=()=>{document.getElementById('ovEnd').classList.remove('show');newGame();};}
+
+// 화면 덧그림 (render에서 부름): 펩신 거품, 위벽 보호 칸
+let covDraw=0;
+function hud2(){const now=performance.now();if(now-covDraw>300){covDraw=now;calcCov();R3.wall(S.covA,S.unlock.includes('muc'));}
+  for(const m of S.mons){if(m.fall>0||!(m.pep>0))continue;const q=monPos(m),r=monR(m),c=R3.proj(q[0],q[1],r*U),k=R3.pxScale(q[0],q[1])*r;
+    for(let i=0;i<m.pep;i++){const a=S.time*2.2+i*2.1,x=c[0]+Math.cos(a)*k*1.05,y=c[1]+Math.sin(a)*k*.75;g.beginPath();g.arc(x,y,Math.max(4,k*.24),0,7);g.fillStyle='rgba(180,122,255,.85)';g.fill();g.lineWidth=1.5;g.strokeStyle='#fff';g.stroke();}
+    if(m.mix>0){g.save();g.globalAlpha=.8;g.beginPath();g.arc(c[0],c[1],k+7,S.time*5,S.time*5+PI*1.2);g.lineWidth=3;g.strokeStyle='#ffc8d8';g.stroke();g.restore();}}
+  if(S.unlock.includes('muc')){const pc=Math.round(S.cov*100),bad=S.cov<.9;frame(446,8,262,50);txt(`🛡 위벽 보호 ${pc}%`,577,27,18,bad?'#ffb0a0':'#b8fff0',null,'#1c0a12',4);hp(577,46,220,Math.max(0,S.wall/100),S.wall<50?'#ff5a5a':'#6fe0cc');}}
+
+// 메뉴에서 챕터를 골라 새로 열렸을 때 바로 시작
+(function(){const h=new URLSearchParams(location.hash.slice(1));if(h.has('go')&&chOpen(CH))goCh(CH);})();
+// 확인용: index3d.html#ch=2&bot=1&n=탑개수&stop=판&qt=초  (사람처럼 돈 모이면 짓고 강화하는 로봇)
+window.runBot2=function(h){
+  document.getElementById('ovTitle').classList.remove('show');newGame();endGuide();S.noGuide=true;S.bot=true;if(h.has('h'))S.hearts=+h.get('h');
+  const lim=+(h.get('n')||24),stop=h.has('stop')?+h.get('stop'):99,qt=+(h.get('qt')||20),log=[];
+  const Q=[['pep',215,330],['acid',215,240],['pep',215,420],['mus',385,330],['pep',385,240],['acid',385,420],['pep',385,500],['muc',555,360],['muc',1065,360],['muc',215,510],['muc',895,360],['mus',555,250],['acid',725,250],['pep',725,330],['pep',555,460],['pep',725,420],['mus',895,250],['acid',895,470],['pep',895,540],['pep',1065,250],['acid',1065,460],['mus',725,510],['pep',1065,540],['pep',215,170]];
+  const tw=[];let lastW=-1,mx=0,far=0;
+  for(let i=0;i<20*3600&&S.state!=='win'&&S.state!=='lose'&&!(S.wave>=stop&&S.state==='wave'&&S.qt>qt);i++){
+    if(i%10===0){let j=Q.findIndex((q,k)=>k<lim&&!tw[k]&&S.unlock.includes(q[0]));const up=tw.filter(t=>t&&t.lv<3&&t.type!=='muc').sort((a,b)=>a.lv-b.lv)[0];
+      const nT=tw.filter(Boolean).length;
+      if(j>=0&&(nT<6||!up||up.lv>1||nT%3||Q[j][0]==='muc')){const q=Q[j];if(S.energy>=TDEF[q[0]].cost){const s=nearSpot(q[0],q[1],q[2]);if(build(q[0],s[0],s[1]))tw[j]=S.towers[S.towers.length-1];}}
+      else if(up&&S.energy>=upCost(up)){const c=upCost(up);S.energy-=c;up.spent+=c;up.lv++;}
+      if(j>=0&&up&&nT>=6&&nT%3===0&&up.lv===1&&S.energy>=upCost(up)){const c=upCost(up);S.energy-=c;up.lv++;up.spent+=c;}}
+    if(S.hold)S.hold=false;if(S.state==='build'&&S.next>1)S.next=1;mx=Math.max(mx,S.mons.length);for(const m of S.mons)if(N(m)==='protein'||N(m)==='germ')far=Math.max(far,m.d/PS.LEN);
+    if(S.wave!==lastW){log.push(`${S.wave+1}판 ${Math.round(S.time)}초 ❤${S.hearts} ⚡${Math.floor(S.energy)} 탑${S.towers.length} 음식최대${mx} 멀리${Math.round(far*100)}% 벽${Math.round(S.cov*100)}%`);lastW=S.wave;mx=0;far=0;}
+    update(.05);}
+  window.BOT={state:S.state,wave:S.wave+1,hearts:S.hearts,time:Math.round(S.time),towers:S.towers.length,stat:S.stat,found:S.found.length,log};document.title='BOT2 '+S.state+' '+(S.wave+1)+' h'+S.hearts;return window.BOT;};
+if(CH===2){const h=new URLSearchParams(location.hash.slice(1));if(h.has('bot2'))runBot2(h);}
 
 // 확인용: index3d.html#auto=1&sim=초&w=시작판  (탑 자동 설치 후 빨리 돌림, 결과는 탭 제목)
 (function(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has('auto'))return;
