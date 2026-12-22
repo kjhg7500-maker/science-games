@@ -30,6 +30,7 @@ main{max-width:1000px;margin:0 auto;padding:24px 20px 48px;display:grid;grid-tem
 .game h2{font:400 26px/1.15 Jua,sans-serif;margin:0}
 .game p{margin:0;font-size:15px;color:var(--soft)}
 .tag{font-size:13px;color:var(--ink);background:#f3dcc0;border-radius:99px;padding:2px 10px;align-self:flex-start}
+.dev{background:#ffe08a;border:2px dashed var(--edge)}
 .go{margin-top:auto;align-self:stretch;text-align:center;font:400 20px Jua,sans-serif;background:#f0d3b0;border:3px solid var(--edge);border-radius:99px;padding:8px}
 .soon{border-style:dashed;box-shadow:none;background:rgba(251,244,233,.55);justify-content:center;align-items:center;min-height:240px;text-align:center;padding:20px}
 .soon h2{font:400 24px Jua,sans-serif;margin:0;color:var(--soft)}
@@ -76,12 +77,14 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 20px 32px}
       tag: '원소 · 원자 번호', text: '판을 밀어서 같은 원소끼리 부딪혀 봐. 수소부터 마그네슘까지! 더 밀 수 없으면 끝.' },
     { name: '블랙홀 만들기', url: 'dust-to-cosmos/', img: 'dust-to-cosmos.jpg',
       tag: '중력 · 별과 우주', text: '먼지 한 톨에서 시작해 행성, 별을 거쳐 블랙홀까지! 나보다 큰 것은 피해. 블랙홀이 되면 끝일까?' },
+    { name: '소화 디펜스', url: 'digest-defense/', img: 'digest-defense.jpg', dev: '🚧 개발 중 · 위까지만 돼요',
+      tag: '소화 · 우리 몸', text: '음식 몬스터를 이빨로 자르고 침으로 녹여 봐! 지금은 입과 위까지만 할 수 있고, 작은창자는 만드는 중이야.' },
   ];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   document.getElementById('games').innerHTML = games.map((g) => `
     <a class="game" href="${esc(g.url)}">
       <img src="${esc(g.img)}" alt="${esc(g.name)} 게임 화면">
-      <div><span class="tag">${esc(g.tag)}</span><h2>${esc(g.name)}</h2><p>${esc(g.text)}</p><span class="go">들어가기</span></div>
+      <div><span class="tag">${esc(g.tag)}</span>${g.dev ? `<span class="tag dev">${esc(g.dev)}</span>` : ''}<h2>${esc(g.name)}</h2><p>${esc(g.text)}</p><span class="go">들어가기</span></div>
     </a>`).join('') + '<div class="game soon"><h2>다음 게임 준비 중…</h2></div>';
 }
 </script>
