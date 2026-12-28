@@ -24,6 +24,7 @@ button.dk:active,a.dk:active{transform:translateY(2px)}
 .card.st{background:linear-gradient(#4a3a5a,#2a1e3a)}
 .card.poor{filter:grayscale(.8) brightness(.75)}
 .card.sel{box-shadow:inset 0 0 0 3px #6aff8a}
+#shop.compact .card[data-k=wen]{width:146px}
 .card.hide{display:none}
 #go{position:absolute;left:584px;bottom:10px;height:62px;padding:0 20px;font-size:19px;z-index:4;background:linear-gradient(#3a9a4a,#1e6a2e);box-shadow:inset 0 0 0 2px #9aff9a;white-space:nowrap}
 #go.right{left:730px}
@@ -4646,7 +4647,7 @@ const TDEF={
   mus:{name:'위 근육',zone:'s',cost:55,range:110,rate:1.4,dmg:8,dur:.6,hitAt:.35,desc:'붙잡고 섞기',spdTxt:'느림',up:['튼튼 근육','강철 근육'],draw:(x,y,l)=>muscleT(x,y,l)},
 };
 TDEF.muc={name:'점액샘',zone:'s',cost:80,range:290,rate:1,dmg:0,dur:.3,hitAt:.15,desc:'위벽 보호',spdTxt:'-',up:['끈끈한 점액','두꺼운 점액'],draw:(x,y,l)=>mucT(x,y,l)};
-if(CH===4)Object.assign(TDEF,{vil:{name:'융털',zone:'s',cost:50,range:125,rate:.7,dmg:6,dur:.3,hitAt:.15,desc:'영양소 흡수',spdTxt:'빠름',up:['빽빽한 융털','융털 숲'],draw:(x,y,l)=>vilT(x,y,l)},wen:{name:'벽 효소',zone:'s',cost:60,range:125,rate:.9,dmg:8,dur:.35,hitAt:.2,desc:'마무리 분해',spdTxt:'보통',up:['센 벽 효소','왕 벽 효소'],draw:(x,y,l)=>wenT(x,y,l)},panc:{name:'이자액',zone:'s',cost:70,range:145,rate:.8,dmg:16,dur:.35,hitAt:.2,col:'#ffd8a0',desc:'세 효소로 분해',spdTxt:'보통',up:['진한 이자액','왕 이자액'],draw:(x,y,l)=>pancT(x,y,l)},bile:{name:'쓸개즙',zone:'s',cost:55,range:145,rate:.9,dmg:15,dur:.35,hitAt:.2,col:'#c8dc50',desc:'기름 쪼개기',spdTxt:'보통',up:['진한 쓸개즙','왕 쓸개즙'],draw:(x,y,l)=>bileT(x,y,l)}});
+if(CH===4)Object.assign(TDEF,{vil:{name:'융털',zone:'s',cost:50,range:125,rate:.7,dmg:6,dur:.3,hitAt:.15,desc:'영양소 흡수',spdTxt:'빠름',up:['빽빽한 융털','융털 숲'],draw:(x,y,l)=>vilT(x,y,l)},wen:{name:'소장 벽 효소',zone:'s',cost:60,range:125,rate:.9,dmg:8,dur:.35,hitAt:.2,desc:'마무리 분해',spdTxt:'보통',up:['센 효소','왕 효소'],draw:(x,y,l)=>wenT(x,y,l)},panc:{name:'이자액',zone:'s',cost:70,range:145,rate:.8,dmg:16,dur:.35,hitAt:.2,col:'#ffd8a0',desc:'세 효소로 분해',spdTxt:'보통',up:['진한 이자액','왕 이자액'],draw:(x,y,l)=>pancT(x,y,l)},bile:{name:'쓸개즙',zone:'s',cost:55,range:145,rate:.9,dmg:15,dur:.35,hitAt:.2,col:'#c8dc50',desc:'기름 쪼개기',spdTxt:'보통',up:['진한 쓸개즙','왕 쓸개즙'],draw:(x,y,l)=>bileT(x,y,l)}});
 const LVMUL=[1,1.6,2.4];
 function upCost(t){if(t.type==='inc')return t.lv===1?45:85;return t.lv===1?Math.round(TDEF[t.type].cost*.9):Math.round(TDEF[t.type].cost*1.4);}
 function tRange(t){return TDEF[t.type].range*(1+.1*(t.lv-1));}
@@ -5343,7 +5344,7 @@ var R3=(function(){
       wallM=new T.Mesh(q,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));wallM.frustumCulled=false;stom.add(wallM);}
     wallM.visible=show;if(!show)return;const c=wallM.geometry.attributes.color;A.forEach((ok,i)=>{const v=ok?[.6,1,.92]:[.95,.03,.06];c.setXYZ(i*2,...v);c.setXYZ(i*2+1,...v);});c.needsUpdate=true;}
   function buildTower(t){const o=buildTower0(t);return CH!==1||LITE?lightTower(t,o):o;}
-  // ---- 챕터 4 탑: 쓸개즙(초록 쓸개) · 이자액(이자) · 벽 효소 · 융털 ----
+  // ---- 챕터 4 탑: 쓸개즙(초록 쓸개) · 이자액(이자) · 소장 벽 효소 · 융털 ----
   function base4(t){const g=new T.Group(),body=new T.Group();padS(g);body.position.y=.21;body.scale.setScalar([.88,1,1.12][t.lv-1]);g.add(body);return[g,body];}
   function buildBile(t){const[g,body]=base4(t),O={roughness:.2};body.add(ball('#9dbb2c',.23,0,.27,0,1,1.25,1,O),ball('#c4dc5a',.1,-.09,.42,.1,1,1.2,.6,O));
     const c=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0,.5,0),new T.Vector3(.02,.68,0),new T.Vector3(.16,.74,.04),new T.Vector3(.25,.68,.1)]),14,.045,8),M('#7d9620'));body.add(c,ball('#e0f07a',.06,.25,.67,.1));face(body,.27,.23,1,'');if(t.lv===3)crown(body,.82);return Object.assign({g,body,kind:'off'},rings(g,'#b8d040','#e0f07a'));}
@@ -5780,7 +5781,7 @@ if(CH===2){
 var calcCov,acidBomb;
 function finish2(win){S.state=win?'win':'lose';hidePop();lesEl.style.display='none';endGuide();const st=win?(S.hearts>=17?3:S.hearts>=9?2:1):0;
   const cards=S.found.map(k=>`<p>${CARDS[k][0]} ${CARDS[k][1]}</p>`).join('');
-  document.getElementById('endPanel').innerHTML=(win?`<h2>${['챕터 2 위','챕터 3 입+위','챕터 4 소장'][CH-2]} 클리어!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>`:`<h2>${CH===4?'영양소를 너무 많이 놓쳤어요!':S.stat.cough>S.stat.upset?'켁! 목이 막혔어요':'배탈이 났어요!'}</h2><p>${S.wave+1}번째 음식에서 멈췄어요. ${CH===4?'이자액 → 벽 효소 → 융털 순서로, 길 끝까지 나눠 세워 봐요!':S.stat.wall>2?'점액샘을 길 전체에 나눠 세워 봐요!':CH===2?'펩신은 앞쪽에, 근육은 그 뒤에 세워 봐요!':S.stat.cough>S.stat.upset?'입에 앞니를 더 세우고 손가락으로도 썰어 봐요!':'위에 펩신을 더 세우고, 입에서 고기를 더 잘게 썰어 보내요!'}</p>`)
+  document.getElementById('endPanel').innerHTML=(win?`<h2>${['챕터 2 위','챕터 3 입+위','챕터 4 소장'][CH-2]} 클리어!</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('')}</div>`:`<h2>${CH===4?'영양소를 너무 많이 놓쳤어요!':S.stat.cough>S.stat.upset?'켁! 목이 막혔어요':'배탈이 났어요!'}</h2><p>${S.wave+1}번째 음식에서 멈췄어요. ${CH===4?'이자액 → 소장 벽 효소 → 융털 순서로, 길 끝까지 나눠 세워 봐요!':S.stat.wall>2?'점액샘을 길 전체에 나눠 세워 봐요!':CH===2?'펩신은 앞쪽에, 근육은 그 뒤에 세워 봐요!':S.stat.cough>S.stat.upset?'입에 앞니를 더 세우고 손가락으로도 썰어 봐요!':'위에 펩신을 더 세우고, 입에서 고기를 더 잘게 썰어 보내요!'}</p>`)
     +`<p>❤ ${S.hearts} ${CH===4?`· 흡수: 포도당 ${S.stat.glu} · 아미노산 ${S.stat.ami} · 지방 ${S.stat.lip}`:`${CH===3?'· 엿당 '+S.stat.maltose+' ':''}· 단백질 조각 ${S.stat.peptide} · 없앤 세균 ${S.stat.germ}`}</p><div class="learn two"><p class="h">🔎 내가 발견한 원리 ${S.found.length}/${Object.keys(CARDS).length}</p>${cards}</div>
     <div class="row"><button class="dk big" id="eAgain">↺ 다시 ${win?'하기':'도전'}</button><a class="dk" href="../">🏠 게임방</a></div>`;
   document.getElementById('ovEnd').classList.add('show');document.getElementById('eAgain').onclick=()=>{document.getElementById('ovEnd').classList.remove('show');newGame();};}
@@ -5937,8 +5938,8 @@ if(CH===3){const h=new URLSearchParams(location.hash.slice(1));if(h.has('bot3'))
 // =====================================================================
 // 챕터 4 '소장(작은창자)' 규칙 (build3d.py가 ch3.js 뒤에 끼움)
 // 영양소가 단계마다 작아지고, 마지막에 융털이 흡수해야 끝나요 (교과서 208~210쪽).
-//   녹말 →(이자액: 아밀레이스) 엿당 →(벽 효소) 포도당 →(융털: 모세혈관) 흡수
-//   단백질 →(이자액: 트립신) 단백질 조각 →(벽 효소) 아미노산 →(융털: 모세혈관) 흡수
+//   녹말 →(이자액: 아밀레이스) 엿당 →(소장 벽 효소) 포도당 →(융털: 모세혈관) 흡수
+//   단백질 →(이자액: 트립신) 단백질 조각 →(소장 벽 효소) 아미노산 →(융털: 모세혈관) 흡수
 //   기름 덩어리 →(쓸개즙, 효소 아님) 작은 기름방울 →(이자액: 라이페이스) 지방산+모노글리세라이드 →(융털: 암죽관) 흡수
 //   식이섬유는 아무것도 못 해요. 그냥 지나가도 하트가 안 깎여요.
 // =====================================================================
@@ -5976,7 +5977,7 @@ const WAVES4=[
 
 const CARDS4={
   abs:['🌱','융털이 영양소를 흡수해요','크기가 아주 작아진 영양소만 작은창자의 <b>융털</b>을 통해 몸속으로 들어가요.'],
-  big:['🚪','엿당과 단백질 조각은 아직 커요','더 작아져야 흡수돼요. 엿당은 <b>포도당</b>, 단백질은 <b>아미노산</b>까지! <b>벽 효소</b> 카드가 열렸어요.'],
+  big:['🚪','엿당과 단백질 조각은 아직 커요','더 작아져야 흡수돼요. 엿당은 <b>포도당</b>, 단백질은 <b>아미노산</b>까지! <b>소장 벽 효소</b> 카드가 열렸어요.'],
   panc:['💧','이자액엔 소화효소가 세 가지!','아밀레이스는 녹말, 트립신은 단백질, 라이페이스는 지방을 분해해요. <b>이자액</b> 카드가 열렸어요!'],
   bile:['🫧','쓸개즙은 소화효소가 아니에요','하지만 큰 기름을 작은 방울로 만들어 지방의 소화를 도와요. 간에서 만들어져 쓸개에 저장돼요. <b>쓸개즙</b> 카드가 열렸어요!'],
   ways:['🛤️','들어가는 길이 달라요','포도당·아미노산은 융털 속 <b>모세혈관</b>으로, 지방산과 모노글리세라이드는 <b>암죽관</b>으로 들어가요.'],
@@ -6043,7 +6044,7 @@ if(CH===4){
   function teach(key,type,x,msg){unlock(type);S.energy=Math.max(S.energy,TDEF[type].cost*2);lesson(key,()=>{if(S.noGuide)return;guide2([{card:type,spot:nearSpot(type,x,210),msg},GO2]);});}
   const _upd=update;update=function(dt){_upd(dt);if(S.hold||S.state!=='wave')return;
     const vis=S.mons.filter(m=>!m.dead&&m.fall===0),seen=(ks,type)=>vis.some(m=>ks.includes(m.kind)&&m.d>300)||S.towers.some(t=>t.type===type&&inRange(t).some(m=>ks.includes(m.kind)));
-    if(S.wave>=1&&!found('big')&&seen(['malt','pept'],'vil')){teach('big','wen',300,'<b>벽 효소</b>는 융털보다 <b>앞쪽</b>에! 먼저 작게 만든 다음 흡수해야 해.');return;}
+    if(S.wave>=1&&!found('big')&&seen(['malt','pept'],'vil')){teach('big','wen',300,'<b>소장 벽 효소</b>는 융털보다 <b>앞쪽</b>에! 먼저 작게 만든 다음 흡수해야 해.');return;}
     if(S.wave>=2&&!found('panc')&&seen(['starch','prot'],'wen')){teach('panc','panc',210,'<b>이자액</b>은 <b>제일 앞쪽</b>에! 큰 영양소를 먼저 분해해 줘.');return;}
     if(S.wave>=4&&!found('bile')&&seen(['fat'],'panc')){teach('bile','bile',130,'<b>쓸개즙</b>은 이자액보다 <b>앞이나 옆</b>에! 기름 덩어리를 작은 방울로 만들어 줘.');return;}
     if(!S.queue.length&&vis.length&&S.mons.every(m=>m.kind==='fiber')&&found('fiber')){endWave();return;}
@@ -6055,7 +6056,7 @@ if(CH===4){
   callNext=function(){if(!canCallNext())return;const b=C4.bonus(S.wave);S.energy+=b;S.wave++;for(const[k,s,n,gap]of WAVES[S.wave])for(let i=0;i<n;i++)S.queue.push({t:S.qt+.5+i*gap,k,s,h:HPMUL[S.wave]});
     S.queue.sort((a,b)=>a.t-b.t);toast(`${S.wave+1}번째 음식도 바로 출발! 보너스 +${b}⚡`,true);snd('wave');waveNews(WAVES[S.wave]);updUI();};
   waveNews=function(W0){S.menu={t:0,items:W0.map(([k,,n])=>[k,n])};
-    const s={0:'🟡 포도당이 들어와! 융털로 흡수하자.',1:'🟡🟡 엿당과 단백질 조각이 왔어. 융털이 흡수할 수 있을까?',2:'⛓ 이번엔 길쭉한 녹말과 단백질! 벽 효소가 통할까?',4:'🧈 기름 덩어리다! 이자액만으로 될까?',6:'🥬 초록색 식이섬유는 뭘까? 잘 지켜봐!',9:'⚠ 보스 햄버거 죽 대왕! 이자액과 쓸개즙으로 무너뜨려.'}[S.wave];if(s)toast(s,true);};
+    const s={0:'🟡 포도당이 들어와! 융털로 흡수하자.',1:'🟡🟡 엿당과 단백질 조각이 왔어. 융털이 흡수할 수 있을까?',2:'⛓ 이번엔 길쭉한 녹말과 단백질! 소장 벽 효소가 통할까?',4:'🧈 기름 덩어리다! 이자액만으로 될까?',6:'🥬 초록색 식이섬유는 뭘까? 잘 지켜봐!',9:'⚠ 보스 햄버거 죽 대왕! 이자액과 쓸개즙으로 무너뜨려.'}[S.wave];if(s)toast(s,true);};
   endWave=function(){S.state='build';S.next=12;const b=C4.bonus(S.wave);S.wave++;S.energy+=b;if(S.wave>=WAVES.length){finish(true);return;}toast(`${S.wave}번째 음식 끝! 보너스 +${b}⚡`,true);updUI();};
 
   document.getElementById('sk1').onclick=()=>{if(!S||S.hold||(S.state!=='wave'&&S.state!=='build'))return;if(!S.unlock.includes('bile')){toast('쓸개즙은 조금 뒤에 열려!',true);return;}if(S.cd1>0){snd('no');return;}S.armed=!S.armed;if(S.armed)toast('쓸개즙을 뿌릴 곳을 눌러! 기름 덩어리가 작은 방울이 돼.',true);updUI();};
