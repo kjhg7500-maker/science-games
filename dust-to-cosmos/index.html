@@ -77,6 +77,11 @@ h1,.card p,.pop .pt,.pop .ps{word-break:keep-all}
 @media (max-width:820px){.hint{white-space:normal;font-size:11px;width:max-content}.toast{white-space:normal;width:max-content;bottom:108px}.card h1{font-size:25px}.pop .pi{width:52px;height:52px}}
 @media (max-height:480px){.card{padding:12px 18px;max-width:560px}.card h1{font-size:22px}.card p{font-size:13px;margin:3px 0}.card .lg{font-size:12.5px;padding:6px 12px;margin:6px 0;line-height:1.55}.card .real{font-size:12px;margin-top:6px}.card button{margin-top:8px;padding:8px 26px;font-size:16px}
   .card .strip i{width:16px;height:16px}.hint{display:none}.track{bottom:8px}.toast{bottom:64px}.pop{top:34%;padding:8px 14px}.pop .pt{font-size:18px}.pop .ps{font-size:12px}.gauge .bar{height:28vh}}
+.law{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:88vw;border-radius:16px;padding:8px 16px 10px;font-size:16px;font-weight:800;text-align:center;pointer-events:none;display:none}
+.law i{display:block;height:6px;border-radius:4px;margin-top:6px;background:currentColor;transform-origin:left}
+@media (max-width:820px){.law{bottom:158px;font-size:14px}}
+@media (max-height:480px){.law{bottom:98px;padding:4px 12px 6px;font-size:13px}}
+body.cine .law{opacity:0}
 .joy{position:fixed;left:0;top:0;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:radial-gradient(circle,rgba(160,170,255,.10),rgba(160,170,255,.2));border:2px solid rgba(220,225,255,.5);box-sizing:border-box;pointer-events:none;opacity:0;transition:opacity .15s}
 .joy.show{opacity:1}
 .joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(235,238,255,.72);box-shadow:0 2px 12px rgba(0,0,0,.4)}
@@ -114,6 +119,7 @@ body.cine .hub-link{opacity:0;pointer-events:none}
 <div class="hint">👆 <span class="how">누르고 있는 쪽으로 움직여요</span> · 작은 것은 먹고, <span style="color:#ff6b8a">빨간 테두리</span>는 피하기</div>
 <div class="toast glass" id="toast"></div>
 <div class="flash" id="flash"></div>
+<div class="law glass" id="law"><span id="lawT"></span><i id="lawB"></i></div>
 <div class="cap" id="cap"></div>
 
 <div class="ov" id="start"><div class="card">
@@ -250,6 +256,22 @@ function planetCanvas(k){
     for(let i=0;i<500;i++)blob(g,R()*512,R()*256,4+R()*10,R()<.5?'#c8c8c8':'#ffffff',.5);return c;}
 }
 
+/* ================= 거품 우주 그림 (멀티버스, 상상) ================= */
+const BUBC=[['#9cc4ff','#ff9ae0'],['#c6a4ff','#8fe0ff'],['#ffb4d8','#a9b4ff']];
+// law: 1 중력이 센 우주(안쪽 화살표) 2 시간이 느린 우주(시계) 3 중력이 거꾸로인 우주(바깥쪽 화살표)
+function drawBub(g,cx,cy,r,c1,c2,seed,law){const R=rng(seed),A=(h,a)=>{const[x,y,z]=hex2rgb(h);return`rgba(${x},${y},${z},${a})`;};
+  g.save();g.beginPath();g.arc(cx,cy,r,0,PI2);g.clip();
+  const q=g.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,A(c1,.1));q.addColorStop(.6,A(c1,.14));q.addColorStop(.84,A(c2,.32));q.addColorStop(.95,A(c1,.95));q.addColorStop(1,'rgba(255,255,255,.9)');
+  g.fillStyle=q;g.fillRect(cx-r,cy-r,r*2,r*2);
+  if(!law)for(let i=0;i<34;i++){const a=R()*PI2,d=Math.sqrt(R())*.7*r,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;blob(g,x,y,r*(.04+R()*.1),i%3?c1:c2,.55);blob(g,x,y,r*.022,'#ffffff',1);}
+  g.restore();
+  g.lineCap='round';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=r*.05;g.beginPath();g.arc(cx,cy,r*.8,Math.PI*1.12,Math.PI*1.42);g.stroke();
+  if(!law)return;
+  g.strokeStyle=g.fillStyle='#ffffff';g.lineWidth=r*.09;g.lineJoin='round';
+  if(law===2){g.beginPath();g.arc(cx,cy,r*.42,0,PI2);g.moveTo(cx,cy-r*.26);g.lineTo(cx,cy);g.lineTo(cx+r*.18,cy+r*.1);g.stroke();return;}
+  g.beginPath();g.arc(cx,cy,r*.11,0,PI2);g.fill();
+  for(let i=0;i<4;i++){g.save();g.translate(cx,cy);g.rotate(i*Math.PI/2);const t=law===1?.24:.62,b=law===1?.62:.24,h=law===1?.14:-.14;
+    g.beginPath();g.moveTo(b*r,0);g.lineTo(t*r,0);g.moveTo((t+h)*r,-.13*r);g.lineTo(t*r,0);g.lineTo((t+h)*r,.13*r);g.stroke();g.restore();}}
 /* ================= 은하·은하단 그림 ================= */
 function drawGal(g,cx,cy,r,kind,seed){const R=rng(seed);
   const dot=(x,y,s,c,a)=>blob(g,cx+x*r,cy+y*r,s*r,c,a);
@@ -265,6 +287,10 @@ function drawGal(g,cx,cy,r,kind,seed){const R=rng(seed);
     for(let i=0;i<46;i++){const a=R()*PI2,d=Math.pow(R(),.75)*.86,s=.03+R()*.055,x=Math.cos(a)*d,y=Math.sin(a)*d;
       g.save();g.translate(cx+x*r,cy+y*r);g.rotate(R()*3);g.scale(1.7,.8);blob(g,0,0,s*r*1.3,['#ffd9a0','#a9c4ff','#ffc0d8'][i%3],1);blob(g,0,0,s*r*.5,'#ffffff',1);g.restore();}
     dot(0,0,.15,'#fff0cc',1);}
+  else if(kind==='bub'){drawBub(g,cx,cy,r,'#9cc4ff','#ff9ae0',seed);}
+  else if(kind==='bubs'||kind==='mall'){const n=kind==='mall'?60:16,P=[];dot(0,0,1,'#6a4fe0',.4);
+    for(let t=0;t<900&&P.length<n;t++){const q=kind==='mall'?.06+R()*.12:.16+R()*.16,a=R()*PI2,d=Math.sqrt(R())*(.97-q),x=Math.cos(a)*d,y=Math.sin(a)*d;
+      if(P.some(p=>Math.hypot(p[0]-x,p[1]-y)<(p[2]+q)*.86))continue;P.push([x,y,q]);const c=BUBC[P.length%BUBC.length];drawBub(g,cx+x*r,cy+y*r,q*r,c[0],c[1],seed+P.length);}}
   else{ // 거미줄처럼 이어진 은하들 (초은하단, 우주)
     const uni=kind==='uni',n=uni?26:13,P=[];for(let i=0;i<n;i++){const a=R()*PI2,d=Math.sqrt(R())*.8;P.push([Math.cos(a)*d,Math.sin(a)*d]);}
     dot(0,0,1,uni?'#3f63d8':'#8a48b8',.34);
@@ -307,9 +333,12 @@ const ST=[
  {k:'ggiant',c:'g',gal:'ell',n:'거대 은하',E:1.5e13*MSUN,t:'🏆 거대 은하가 되었어요!',s:'M87 은하처럼 둥글고 거대한 은하예요'},
  {k:'gclu',c:'g',gal:'clu',n:'은하단',E:1.2e15*MSUN,t:'은하단이 되었어요!',s:'은하 수백~수천 개가 중력으로 모인 무리예요'},
  {k:'gsup',c:'g',gal:'web',n:'초은하단',E:1e17*MSUN,t:'초은하단이 되었어요!',s:'은하단들이 거미줄처럼 이어져 있어요. 이제 남은 건…'},
- {k:'guni',c:'g',gal:'uni',n:'우주 전체',E:5e23*MSUN,t:'',s:''}];
+ {k:'guni',c:'g',gal:'uni',n:'우주 전체',E:5e23*MSUN,t:'🫧 내 우주는 거품 하나였어요!',s:'우주 너머에 다른 우주들이 떠 있어요. 무늬가 있는 거품은 물리 법칙이 달라요 (상상 이야기)'},
+ // 여기부터는 빅뱅을 본 사람만 (멀티버스). 확인된 과학이 아니라 상상이라서 질량 대신 우주 개수를 보여 줌
+ {k:'mbub',c:'g',gal:'bubs',n:'거품 무리',E:5e25*MSUN,t:'🫧 거품 우주들이 뭉쳤어요!',s:'우주 여러 개가 내 안에 있어요. 끝에는 무엇이 있을까요?'},
+ {k:'mall',c:'g',gal:'mall',n:'멀티버스',E:5e27*MSUN,t:'',s:''}];
 const ix=k=>ST.findIndex(s=>s.k===k);
-const LAST=ST.length-1,I_AST=ix('ast'),I_MOON=ix('moon'),I_MERC=ix('mercury'),I_EARTH=ix('earth'),I_JUP=ix('jupiter'),I_BD=ix('bd'),I_STAR=ix('star'),I_BH=ix('bh'),I_GAL=ix('gdwarf'),I_GIANT=ix('ggiant'),I_CLU=ix('gclu');
+const LAST=ST.length-1,I_AST=ix('ast'),I_MOON=ix('moon'),I_MERC=ix('mercury'),I_EARTH=ix('earth'),I_JUP=ix('jupiter'),I_BD=ix('bd'),I_STAR=ix('star'),I_BH=ix('bh'),I_GAL=ix('gdwarf'),I_GIANT=ix('ggiant'),I_CLU=ix('gclu'),I_UNI=ix('guni');
 ST.forEach((s,i)=>s.G=i?ST[i-1].G*(i<=I_AST?F_DUST:F):1);
 /* ===== 난이도 조절하는 곳 =====
    from: 이 단계부터 / enemy: 나보다 큰 것의 비율 / gain: 먹은 질량 중 내 것이 되는 비율 (클수록 빨리 자람) / bite: 한 번에 자랄 수 있는 최대치 (.1 = 10%)
@@ -325,7 +354,11 @@ const LEVEL=[
  {from:I_BH,   enemy:.29,gain:.38,bite:.25,boss:2,tug:.64,gap:12,hunt:.1},
  {from:I_GAL,  enemy:.24,gain:.15,bite:.045,boss:1,tug:.46,gap:12,hunt:.1},
  {from:I_GIANT,enemy:.25,gain:.11,bite:.035,boss:1,tug:.48,gap:12,hunt:.12},
- {from:I_CLU,  enemy:.25,gain:.18,bite:.06,boss:2,tug:.5,gap:13,hunt:.12}];
+ {from:I_CLU,  enemy:.25,gain:.18,bite:.06,boss:2,tug:.5,gap:13,hunt:.12},
+ {from:I_UNI,  enemy:.12,gain:.12,bite:.036,boss:0,tug:.3,gap:99,hunt:.04}];
+/* 물리 법칙이 다른 거품 우주 (멀티버스). LAW_SEC: 효과가 이어지는 시간(초) / LAW_P: 작은 거품 중 법칙이 다른 거품의 비율 */
+const LAW_SEC=8,LAW_P=.13;
+const LAWS=[null,{n:'중력이 센 우주',d:'서로 더 세게 끌어당겨요',c:'#ffb45a',c2:'#ff7a3a'},{n:'시간이 느린 우주',d:'나 말고 모두 느려져요',c:'#7fe6ff',c2:'#4aa8ff'},{n:'중력이 거꾸로인 우주',d:'모두 나에게서 밀려나요',c:'#9dffa8',c2:'#3fd08a'}];
 /* 화면 비율: 먼지일 때 → 소행성부터 (그 사이는 조금씩 바뀜)
    VIEW: 카메라 거리(클수록 내가 작게 보임) / REACH: 중력이 닿는 범위(내 반지름의 몇 배) */
 const VIEW=[48,18],REACH=[2.6,5.5];
@@ -343,15 +376,16 @@ function realE(g){if(g<=1)return ST[0].E;
   for(let i=1;i<=LAST;i++)if(g<=ST[i].G){const a=ST[i-1],b=ST[i];return a.E*Math.pow(b.E/a.E,Math.pow(Math.log(g/a.G)/Math.log(b.G/a.G),i===I_AST?6:1));}
   const a=ST[LAST-1],b=ST[LAST];return b.E*Math.pow(b.E/a.E,Math.log(g/b.G)/Math.log(F));}
 // 성장 단계 표시줄 (거대 은하 다음은 가 본 사람에게만 보임)
-const SAVE={best:0,bang:0};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('dust2cosmos')||'{}'));}catch(e){}
+const SAVE={best:0,bang:0,multi:0};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('dust2cosmos')||'{}'));}catch(e){}
 function save(){try{localStorage.setItem('dust2cosmos',JSON.stringify(SAVE));}catch(e){}}
 const secret=i=>i>I_GIANT&&i>Math.max(SAVE.best,S.best);
 const icon=(i,dim)=>secret(i)?'<i class="q">?</i>':`<i title="${ST[i].n}" style="background-image:url(${ST[i].url});opacity:${dim?.3:1}"></i>`;
-function strip(el,upto){el.innerHTML=ST.map((s,i)=>icon(i,i>upto)).join('');}
-function track(){const a=Math.max(0,Math.min(S.stage-3,LAST-8)),now=S.stage;let h='';
-  for(let i=a;i<=Math.min(LAST,a+8);i++)h+=`<div class="s${i<=now?' on':''}${i===now?' now':''}">${icon(i)}<span>${secret(i)?'???':ST[i].n}</span></div>`;$('track').innerHTML=h;}
+const topI=()=>SAVE.bang?LAST:I_UNI; // 빅뱅을 보기 전에는 멀티버스 단계가 있다는 것도 안 보임
+function strip(el,upto){el.innerHTML=ST.slice(0,topI()+1).map((s,i)=>icon(i,i>upto)).join('');}
+function track(){const a=Math.max(0,Math.min(S.stage-3,topI()-8)),now=S.stage;let h='';
+  for(let i=a;i<=Math.min(topI(),a+8);i++)h+=`<div class="s${i<=now?' on':''}${i===now?' now':''}">${icon(i)}<span>${secret(i)?'???':ST[i].n}</span></div>`;$('track').innerHTML=h;}
 function showMine(){strip($('sStrip'),Math.max(0,SAVE.best));
-  $('mine').textContent=SAVE.bang?'💥 빅뱅을 본 사람 ('+SAVE.bang+'번)':SAVE.best?'내 최고 기록: '+ST[SAVE.best].n:'';}
+  $('mine').innerHTML=SAVE.multi?'🫧 멀티버스의 끝을 본 사람 ('+SAVE.multi+'번)':SAVE.bang?'💥 빅뱅을 본 사람 ('+SAVE.bang+'번)<br>이번에는 우주 너머가 열려 있어요':SAVE.best?'내 최고 기록: '+ST[SAVE.best].n:'';}
 
 /* ================= 온도 ================= */
 const CT=[[1e-5,150],[1.6e-4,300],[.0123,1700],[.055,2000],[.107,2200],[.815,5000],[1,5500],[14.5,7000],[17.1,7200],[95,12000],[318,24000],[4200,1e6],[26600,1e7]];
@@ -407,9 +441,15 @@ for(let i=0;i<60;i++){const R=rng(1300+i),o=.1+R()*.16;const spr=new THREE.Sprit
   bd.add(spr);BACK.push({spr,bx:R()*900,bz:R()*900,y:-200-R()*140,kind:'gal',s:5+R()*13,o});}
 for(let i=0;i<9;i++){const R=rng(1500+i);const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:T_WEB,transparent:true,opacity:.2,blending:ADD,depthWrite:false,rotation:R()*6}));
   bd.add(spr);BACK.push({spr,bx:(i%3)*300+R()*60,bz:Math.floor(i/3)*300+R()*60,y:-330,kind:'web',s:430,o:.26});}
+// 멀리 떠 있는 거품 우주들 (멀티버스)
+const bubTex=(c,seed,law)=>{const k=mk(256,256);drawBub(k.getContext('2d'),128,128,122,c[0],c[1],seed,law);return tex(k);};
+const T_BUB=BUBC.map((c,i)=>bubTex(c,400+i)),T_LAW=LAWS.map((l,i)=>l&&bubTex([l.c,l.c2],410+i,i));
+for(let i=0;i<46;i++){const R=rng(1700+i),o=.1+R()*.2;const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:T_BUB[i%3],transparent:true,opacity:o,blending:ADD,depthWrite:false}));
+  bd.add(spr);BACK.push({spr,bx:R()*900,bz:R()*900,y:-160-R()*220,kind:'bub',s:8+Math.pow(R(),2)*46,o});}
 // 단계마다 배경이 얼마나 보이는지 (0~1)와 성운 크기(nz). 시야가 넓어질수록 성운이 작아짐
-const LOOK={fog:1,star:0,neb:0,gal:0,web:0,nz:2.2};
-function lookGoal(i){if(i<I_AST)return{fog:1-i*.17,star:[0,0,.12,.35][i],neb:0,gal:0,web:0,nz:2.2};
+const LOOK={bub:0,fog:1,star:0,neb:0,gal:0,web:0,nz:2.2};
+function lookGoal(i){return Object.assign({bub:i>=I_UNI?1:0},lookOf(i));}
+function lookOf(i){if(i>=I_UNI)return{fog:0,star:0,neb:0,gal:0,web:0,nz:.2};if(i<I_AST)return{fog:1-i*.17,star:[0,0,.12,.35][i],neb:0,gal:0,web:0,nz:2.2};
   if(i>=I_CLU)return{fog:0,star:.3,neb:0,gal:.8,web:1,nz:.2};if(i>=I_GAL)return{fog:0,star:.4,neb:0,gal:1,web:0,nz:.25};
   return{fog:0,star:.9,neb:i<I_EARTH?.55:i<I_STAR?.8:1,gal:0,web:0,nz:i<I_EARTH?1.7:i<I_STAR?1.3:i<I_BH?.95:.75};}
 const TILE=900;const wrap=(v,T)=>((v%T)+T)%T-T/2;
@@ -432,6 +472,8 @@ const ringGeo=new THREE.RingGeometry(.84,1,48).rotateX(-Math.PI/2);
 const matMote=new THREE.SpriteMaterial({map:T_PUFF,color:0xf0d2a4,transparent:true,opacity:.95,depthWrite:false});
 const matGal=T_GAL.map(t=>new THREE.MeshBasicMaterial({map:t,transparent:true,blending:ADD,depthWrite:false,side:THREE.DoubleSide}));
 const matClu=T_CLU.map(t=>new THREE.SpriteMaterial({map:t,transparent:true,blending:ADD,depthWrite:false}));
+const bubMat=t=>new THREE.SpriteMaterial({map:t,transparent:true,blending:ADD,depthWrite:false});
+const matBub=T_BUB.map(bubMat),matLaw=T_LAW.map(t=>t&&bubMat(t));
 // 블랙홀 모양: 까만 공 + 빛나는 원반 + 빛 고리
 const blackMat=new THREE.MeshBasicMaterial({color:0x000000});
 const ballGeo=new THREE.SphereGeometry(1,40,28);
@@ -456,7 +498,7 @@ for(let i=0;i<N;i++){
   o.sgM=new THREE.SpriteMaterial({map:T_GLOW,transparent:true,blending:ADD,depthWrite:false});o.sg=new THREE.Sprite(o.sgM);
   o.bk=new THREE.Mesh(ballGeo,blackMat);o.bd=new THREE.Mesh(planeGeo,bhDiskMat);o.bd.rotation.x=DISK_TILT;
   o.plM=new THREE.MeshStandardMaterial({roughness:.85});o.pl=new THREE.Mesh(ballGeo,o.plM);
-  o.gp=new THREE.Mesh(planeGeo,matGal[i%4]);o.cs=new THREE.Sprite(matClu[i%2]);o.age=9;
+  o.gp=new THREE.Mesh(planeGeo,matGal[i%4]);o.cm=matClu[i%2];o.bm=matBub[i%3];o.law=0;o.cs=new THREE.Sprite(o.cm);o.age=9;
   scene.add(o.mesh,o.spr,o.ring,o.sh,o.sg,o.bd,o.bk,o.pl,o.gp,o.cs);C.push(o);}
 
 /* ================= 큰 위험 천체 (이름 있는 행성·별·블랙홀) ================= */
@@ -537,6 +579,8 @@ const meGal=new THREE.Mesh(planeGeo,new THREE.MeshBasicMaterial({transparent:tru
 const meClu=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,blending:ADD,depthWrite:false}));
 const meRock=new THREE.Mesh(rockGeo(2,.45),new THREE.MeshStandardMaterial({color:0xc49a68,roughness:.95,flatShading:true}));
 me.add(meRock,glow,disk,jets,bhDisk,planet,starBody,bhBody,photon,sRing,meGal,meClu);
+// 멀티버스에서 본 내 우주: 금빛 테두리 거품 안에 우주 전체
+const T_MYUNI=(()=>{const c=mk(512,512),g=c.getContext('2d');drawGal(g,256,256,190,'uni',200);drawBub(g,256,256,244,'#ffd77a','#9cc4ff',430);return tex(c);})();
 // 빅뱅 불꽃
 const BN=2600,bangV=new Float32Array(BN*3),bangG=new THREE.BufferGeometry();{const R=rng(42);for(let i=0;i<BN;i++){const u=R()*2-1,a=R()*PI2,s=Math.sqrt(1-u*u),v=.15+Math.pow(R(),.6)*.95;bangV[i*3]=s*Math.cos(a)*v;bangV[i*3+1]=u*v;bangV[i*3+2]=s*Math.sin(a)*v;}}
 bangG.setAttribute('position',new THREE.BufferAttribute(bangV,3));
@@ -553,7 +597,7 @@ const TP=[];for(let i=0;i<50;i++){const s=new THREE.Sprite(new THREE.SpriteMater
   s.visible=false;scene.add(s);TP.push({s,t:1,from:new V3(),to:null,side:0});}
 
 /* ================= 상태 ================= */
-const S={g:1,pos:new V3(),vel:new V3(),pv:new V3(),cam:new V3(),t:0,over:true,camD:16,boomT:-9,snT:-9,drain:0,stage:0,best:0,lock:0,off:new V3(),bossT:0,winT:0,safe:0,swT:0,pullT:-9,pull:0,bangT:0,hold:false,gwTip:false,emitAcc:0};
+const S={g:1,pos:new V3(),vel:new V3(),pv:new V3(),cam:new V3(),t:0,over:true,camD:16,boomT:-9,snT:-9,drain:0,stage:0,best:0,lock:0,off:new V3(),bossT:0,winT:0,safe:0,swT:0,pullT:-9,pull:0,bangT:0,hold:false,gwTip:false,emitAcc:0,revT:0,mT:0,mSwap:false,capQ:null,law:0,lawT:0};
 // 진짜 소행성은 가장 큰 것도 지름 1000 km가 안 됨 → 수성 단계부터 나보다 큰 돌덩이는 행성 모양('pl')으로
 // 새로 나타나는 천체만 지금 단계에 맞게 고름. 이미 나온 천체는 끝까지 그 모습 그대로.
 function pickType(enemy){const st=S.stage,r=Math.random();
@@ -564,6 +608,7 @@ function pickType(enemy){const st=S.stage,r=Math.random();
   if(st<I_STAR)return enemy?(r<.35?'star':'pl'):(r<.6?'gas':'rock');
   if(st<I_BH)return enemy?'star':(r<.45?'gas':'star');
   if(st<I_GAL)return enemy?(r<.75?'bh':'star'):(r<.6?'star':r<.75?'gas':'bh');
+  if(st>=I_UNI)return'bub';
   if(st<I_CLU)return enemy?(st===I_GIANT&&r<.35?'clu':'gal'):'gal';
   return enemy?'clu':(r<.6?'gal':'clu');}
 function spawn(c,init){const rp=rad(S.g),a=Math.random()*PI2;
@@ -572,7 +617,7 @@ function spawn(c,init){const rp=rad(S.g),a=Math.random()*PI2;
   c.pos.set(S.pos.x+Math.cos(a)*d,0,S.pos.z+Math.sin(a)*d);
   const enemy=Math.random()<L.enemy&&!(init&&d<18*rp);
   c.m=S.g*(enemy?1.3+Math.random()*1.7:.05+Math.random()*.13);
-  c.type=pickType(enemy);
+  c.type=pickType(enemy);c.law=c.type==='bub'&&!enemy&&Math.random()<LAW_P?1+Math.floor(Math.random()*3):0;if(c.law)c.m=S.g*.3;
   c.T=enemy?7000+Math.random()*23000:S.stage>=I_BH?2600+Math.random()*25000:2600+Math.random()*3900;
   look(c);
   c.vel.set(Math.random()-.5,0,Math.random()-.5).multiplyScalar(rp*.8);}
@@ -592,7 +637,7 @@ function spawnBoss(){const o=B.find(b=>!b.active);if(!o)return;
   const ic=def.ic||(def.k==='p'?'🪐':def.k==='s'?'⭐':'🕳️');
   o.labM.map=labTex('⚠️ '+ic+' '+def.n);o.labM.needsUpdate=true;
   toast(ic+' '+def.n+' 나타났어요! 가까이 가면 끌려가요');}
-function reset(){S.g=1;S.pos.set(0,0,0);S.vel.set(0,0,0);S.pv.set(0,0,0);S.cam.set(0,0,0);S.t=0;S.over=false;S.camD=16;S.boomT=-9;S.snT=-9;S.stage=0;S.best=0;S.lock=0;
+function reset(){S.revT=0;S.mT=0;S.mSwap=false;S.capQ=null;S.law=0;S.lawT=0;$('law').style.display='none';S.g=1;S.pos.set(0,0,0);S.vel.set(0,0,0);S.pv.set(0,0,0);S.cam.set(0,0,0);S.t=0;S.over=false;S.camD=16;S.boomT=-9;S.snT=-9;S.stage=0;S.best=0;S.lock=0;
   S.bossT=8;S.bump=0;S.winT=0;S.safe=0;S.swT=0;S.pullT=-9;S.pull=0;S.bangT=0;S.hold=false;S.camD=VIEW[0];Object.assign(LOOK,lookGoal(0));bangP.visible=false;me.visible=true;document.body.classList.remove('cine');cap('');S.gwTip=false;S.drain=0;
   $('flash').style.transition='none';$('flash').style.opacity=0;
   B.forEach(b=>b.active=false);FX.forEach(f=>f.m.visible=false);TP.forEach(p=>{p.s.visible=false;p.t=1;});
@@ -600,12 +645,13 @@ function reset(){S.g=1;S.pos.set(0,0,0);S.vel.set(0,0,0);S.pv.set(0,0,0);S.cam.s
 function applyStage(i,quiet){S.stage=i;const s=ST[i];
   if(s.c==='p'){pMat.map=s.map;pMat.flatShading=i<=I_AST+1;pMat.emissive.setHex(s.k==='bd'?0xff4a4a:0x000000);pMat.emissiveMap=s.k==='bd'?s.map:null;pMat.emissiveIntensity=s.k==='bd'?.9:0;pMat.needsUpdate=true;}
   meRock.visible=i<I_AST;planet.visible=s.c==='p'&&i>=I_AST;starBody.visible=s.c==='s';bhBody.visible=bhDisk.visible=photon.visible=s.c==='b';sRing.visible=s.k==='saturn';
-  meGal.visible=s.c==='g'&&i<I_CLU;meClu.visible=i>=I_CLU;if(s.c==='g'){const m=(i<I_CLU?meGal:meClu).material;m.map=s.map;m.needsUpdate=true;}
+  meGal.visible=s.c==='g'&&i<I_CLU;meClu.visible=i>=I_CLU;if(s.c==='g'){const m=(i<I_CLU?meGal:meClu).material;m.map=i===I_UNI&&SAVE.bang&&!S.bangT?T_MYUNI:s.map;m.needsUpdate=true;}
   $('hName').textContent=s.n;$('hIco').style.backgroundImage=`url(${s.url})`;
   track();
   if(quiet)return;
-  if(i===LAST){startBang();return;}
-  pop(s);if(i>SAVE.best){SAVE.best=i;save();}
+  if(i===I_UNI&&!SAVE.bang){startBang();return;}
+  if(i===LAST){startMulti();return;}
+  if(i===I_UNI)reveal();else pop(s);if(i>SAVE.best){SAVE.best=i;save();}
   if(i===I_AST)setTimeout(()=>{if(!S.over&&!window.__fast)toast('⚠️ 이제부터 빨간 테두리에 끌려가면 끝나요!');},3400);
   if(i===I_AST||i===I_STAR||i===I_BH||i===I_GAL||i===I_CLU)widen(i===I_GAL?5:3.6);
   if(s.k==='star')ignite();if(s.k==='bh')supernova();if(i===I_GAL)S.swT=S.t;if(i===I_GIANT)S.winT=S.t;}
@@ -613,7 +659,7 @@ function applyStage(i,quiet){S.stage=i;const s=ST[i];
 function widen(sec){S.pullT=S.t;S.pull=sec;S.safe=S.t+sec;}
 function cap(t){const e=$('cap');if(t)e.innerHTML=t;e.classList.toggle('show',!!t);}
 function startBang(){joyOff();S.bangT=S.t;S.bangN=0;S.bangR=rad(S.g);document.body.classList.add('cine');$('pop').classList.remove('show');$('toast').classList.remove('show');$('red').style.boxShadow='none';B.forEach(b=>b.active=false);
-  SAVE.best=LAST;SAVE.bang++;save();}
+  SAVE.best=Math.max(SAVE.best,I_UNI);SAVE.bang++;save();}
 // 빅뱅 장면 (u = 시작하고 몇 초)
 const BANG_AT=8,HOT=new THREE.Color(0x8a2c10);
 const CAPS=[[.3,'우주의 모든 것이 한곳으로 모여요'],[4.6,''],[6,'그리고 남은 건, 점 하나'],[7.7,''],[BANG_AT+1,'💥 빅뱅!'],[BANG_AT+3.6,'우주가 넓어지고 식으면서<br>알갱이들이 생겨나요'],[BANG_AT+7.4,'그리고 다시, 먼지 한 톨'],[BANG_AT+10.2,'']];
@@ -628,6 +674,30 @@ function bangStep(dt){S.t+=dt;const u=S.t-S.bangT,r=S.bangR,e=1-Math.exp(-dt*1.1
   m.color.setHSL(w<2?.13:w<5?.13-.07*(w-2)/3:.06,.9,Math.max(.5,.97-w*.1));m.opacity=Math.max(0,Math.min(1,(9-w)/5));
   LOOK.fog=f;renderer.setClearColor(tmpC.setHex(0xffc070).lerp(HOT,Math.min(1,w/1.6)).lerp(BLK,Math.max(0,Math.min(1,(w-1.2)/3.6))).lerp(FOGC,f));
   if(w>11.2)finish('bang');}
+/* ================= 멀티버스 (빅뱅을 본 다음 판부터) ================= */
+// 정해진 시각(초)에 자막 바꾸기
+function capRun(u){const q=S.capQ;while(q&&q.length&&u>=q[0][0])cap(q.shift()[1]);}
+function cineOn(){joyOff();document.body.classList.add('cine');$('pop').classList.remove('show');$('toast').classList.remove('show');$('red').style.boxShadow='none';B.forEach(b=>b.active=false);}
+// 우주 바깥이 드러나는 장면: 내 우주 안으로 다가갔다가 쭉 빠져나옴
+const REV_IN=2.6,REV_END=9;
+function reveal(){cineOn();S.revT=S.swT=S.t;S.safe=S.t+REV_END+2;S.capQ=[[.3,'우주의 모든 것을 모았어요'],[2.8,'그런데… 바깥에 무언가 있어요'],[5.6,'내 우주는<br>수많은 거품 중 하나였어요'],[8.5,'']];}
+function revStep(){const u=S.t-S.revT;capRun(u);if(u>REV_END){S.revT=0;document.body.classList.remove('cine');pop(ST[I_UNI]);}}
+const revView=()=>{const u=S.t-S.revT;return u<REV_IN?5:u<7?46:0;};
+// 마지막 장면: 모든 거품이 모임 → 점이 됨 → 그 점은 처음의 먼지 한 톨
+const M_SWAP=9.5,M_END=20;
+function startMulti(){cineOn();S.law=0;$('law').style.display='none';S.mT=S.t;S.mSwap=false;
+  S.capQ=[[.3,'모든 거품 우주가 하나로 모여요'],[4,'멀티버스 전체가 내가 되었어요'],[7,'그런데… 자꾸만 작아져요'],[9.2,''],[11.5,'어? 여기는…'],[14.5,'멀티버스 전체가<br>먼지 한 톨이었어요'],[19.2,'']];
+  SAVE.best=LAST;SAVE.multi=(SAVE.multi||0)+1;save();}
+function multiStep(dt){S.t+=dt;const u=S.t-S.mT;capRun(u);
+  if(!S.mSwap){for(const c of C){const q=1-Math.exp(-dt*(.5+u*.55)),dx=c.pos.x-S.pos.x,dz=c.pos.z-S.pos.z,w=dt*.9;c.pos.x=S.pos.x+(dx-dz*w)*(1-q);c.pos.z=S.pos.z+(dz+dx*w)*(1-q);}
+    if(u>5.5){const e=1-Math.exp(-dt*.8);LOOK.fog+=(1-LOOK.fog)*e;LOOK.bub+=(0-LOOK.bub)*e*2;}
+    if(u>M_SWAP){S.mSwap=true;S.g=1;S.vel.set(0,0,0);S.pv.set(0,0,0);applyStage(0,true);C.forEach(c=>spawn(c,true));Object.assign(LOOK,lookGoal(0));S.camD=4;flash(.55,1.8);}}
+  else for(const c of C)c.pos.addScaledVector(c.vel,dt*.4);
+  if(u>M_END)finish('multi');}
+const multiView=()=>{const u=S.t-S.mT;return S.mSwap?VIEW[0]:u<5?18:420;};
+const lawOn=()=>S.law&&S.t<S.lawT?S.law:0;
+function setLaw(i){S.law=i;S.lawT=S.t+LAW_SEC;const l=LAWS[i];$('lawT').textContent=l.n+': '+l.d;$('law').style.color=l.c;$('law').style.display='block';ringFX(parseInt(l.c.slice(1),16),0,1.6,8,.9);}
+function lawHud(){if(!S.law)return;const k=(S.lawT-S.t)/LAW_SEC;if(k<=0||S.over){S.law=0;$('law').style.display='none';}else $('lawB').style.transform='scaleX('+k.toFixed(3)+')';}
 let popTO;function pop(s){$('pIco').style.backgroundImage=`url(${s.url})`;$('pT').textContent=s.t;$('pS').textContent=s.s;
   $('pop').classList.add('show');clearTimeout(popTO);popTO=setTimeout(()=>$('pop').classList.remove('show'),s.c!=='p'?4200:2600);}
 let toTO;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toTO);toTO=setTimeout(()=>e.classList.remove('show'),2600);}
@@ -649,7 +719,7 @@ function joyDraw(){$('joy').style.transform=`translate(${joy.cx}px,${joy.cy}px)`
 function joyOff(){joy.on=false;joy.id=null;joy.x=joy.y=0;ptr.down=false;joyDraw();}
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'){ptr.down=true;ptr.x=e.clientX;ptr.y=e.clientY;}
-  else{if(joy.on||S.over||S.bangT)return;joy.on=true;joy.id=e.pointerId;joy.cx=e.clientX;joy.cy=e.clientY;joy.x=joy.y=0;joyDraw();}
+  else{if(joy.on||S.over||S.bangT||S.mT||S.revT)return;joy.on=true;joy.id=e.pointerId;joy.cx=e.clientX;joy.cy=e.clientY;joy.x=joy.y=0;joyDraw();}
   try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 cv.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'){ptr.x=e.clientX;ptr.y=e.clientY;return;}
@@ -667,17 +737,20 @@ const GLO=100,GHI=1e7;const gpos=T=>Math.min(1,Math.max(0,Math.log(T/GLO)/Math.l
 $('gMarks').innerHTML=[[1000,'1천'],[1e4,'1만'],[1e5,'10만'],[1e6,'100만'],[1e7,'1000만']].map(([T,n])=>`<div class="mk" style="bottom:${gpos(T)*100}%">${n}</div>`).join('');
 
 /* ================= HUD ================= */
-const TYPEN={gal:'큰 은하',clu:'큰 은하단',pl:'큰 행성',rock:'큰 돌덩이',gas:'큰 가스 구름',star:'큰 별',bh:'큰 블랙홀'};
+const TYPEN={gal:'큰 은하',clu:'큰 은하단',bub:'큰 거품 우주',pl:'큰 행성',rock:'큰 돌덩이',gas:'큰 가스 구름',star:'큰 별',bh:'큰 블랙홀'};
 const nameOf=c=>c.isB?c.boss.n:c.type==='rock'&&S.stage<I_AST?'큰 알갱이':TYPEN[c.type];
 const GD=[[7e9,18000],[1.2e12,1e5],[1.5e13,1e6],[1.2e15,1.5e7],[1e17,5e8],[5e23,9.3e10]]; // 질량(태양=1) → 지름(광년)
+// 모은 우주 개수 (1개 → 멀티버스 전체 = 1000개)
+const uniN=()=>Math.max(1,Math.round(Math.pow(1000,Math.log(S.g/ST[I_UNI].G)/Math.log(ST[LAST].G/ST[I_UNI].G))));
 function hud(danger,dObj){
-  const E=realE(S.g);
-  $('hTon').textContent=fmtTon(E*5.97e21);$('hCmp').innerHTML=cmpText(E);
+  const E=realE(S.g),mv=S.stage>=I_UNI;
+  $('hTon').parentNode.firstChild.data=mv?'질량: ':'질량: 약 ';$('hTon').textContent=mv?'잴 수 없어요':fmtTon(E*5.97e21);$('hCmp').innerHTML=mv?'우주 <b>'+uniN().toLocaleString()+'</b>개만큼':cmpText(E);
   const cat=ST[S.stage].c;
   $('gMarks').style.display=$('gGoal').style.display=cat==='p'?'':'none';
   if(cat==='p'){const T=coreT(E);$('gLab').innerHTML=S.stage<I_AST?'온도':'중심<br>온도';$('gFill').style.height=gpos(T)*100+'%';$('gVal').textContent=fmtK(T);}
   else if(cat==='s'){const T=surfT(E);$('gLab').innerHTML='표면<br>온도';$('gFill').style.height=Math.min(100,Math.log(T/2000)/Math.log(22)*100)+'%';
     $('gVal').innerHTML=fmtK(T)+'<br><span style="color:#'+starCol(T).getHexString()+'">'+starType(T)+'</span>';}
+  else if(mv){$('gLab').innerHTML='모은<br>우주';$('gFill').style.height=Math.max(3,Math.log(uniN())/Math.log(1000)*100)+'%';$('gVal').innerHTML=uniN().toLocaleString()+'개';}
   else if(cat==='g'){const D=interpLog(GD,E/MSUN);$('gLab').innerHTML='지름';$('gFill').style.height=Math.min(100,Math.max(3,Math.log(D/1e4)/Math.log(9.3e6)*100))+'%';$('gVal').innerHTML=fmtX(D)+'<br>광년';}
   else{const Rs=2.95*E/MSUN;$('gLab').innerHTML='블랙홀<br>반지름';$('gFill').style.height=Math.min(100,Math.max(3,Math.log(Rs/10)/Math.log(2e10/10)*100))+'%';
     $('gVal').innerHTML=fmtKm(Rs);}
@@ -689,12 +762,14 @@ function hud(danger,dObj){
 const des=new V3(),tmpC=new THREE.Color();
 function eat(c){{const L=levelOf(S.stage);S.g+=Math.min(c.m*L.gain*(c.isB?1.2:1),S.g*L.bite);}   // 천천히 자라도록 먹은 것의 일부만 내 질량이 됨
   if(c.type==='bh')gravWave();
+  if(c.law)setLaw(c.law);
   if(c.isB){c.active=false;toast('😋 '+c.boss.n+' 꿀꺽!');}else spawn(c);}
 function step(dt){
   const rp=rad(S.g);let danger=0,dObj=null;
   if(!S.over&&S.bangT)bangStep(dt);
+  else if(!S.over&&S.mT)multiStep(dt);
   else if(!S.over){
-    const LV=levelOf(S.stage),far=viewOf(S.g)/16,reach=reachOf(S.g),spd=7*(1+(far-1.125)*.6);
+    const LV=levelOf(S.stage),far=viewOf(S.g)/16,law=lawOn(),reach=reachOf(S.g)*(law===1?1.6:1),pullK=law===1?2:law===3?-.2:1,tugK=law===1?1.3:law===3?-.6:1,cdt=law===2?dt*.3:dt,spd=7*(1+(far-1.125)*.6);
     S.t+=dt;des.set(0,0,0);
     if(ptr.down){ray.setFromCamera({x:ptr.x/innerWidth*2-1,y:-(ptr.y/innerHeight)*2+1},camera);
       if(ray.ray.intersectPlane(plane,hit)){des.subVectors(hit,S.pos);des.y=0;const L=des.length();
@@ -703,6 +778,7 @@ function step(dt){
     const kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),kz=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
     if(kx||kz)des.set(kx,0,kz).normalize().multiplyScalar(spd*rp);
     if(window.__sbBot)des.copy(window.__sbBot(S,ALL,rp));
+    if(S.revT){des.set(0,0,0);revStep();}
     S.vel.lerp(des,1-Math.exp(-dt*3));
     S.pv.multiplyScalar(Math.exp(-dt*.9));
     S.drain=Math.max(0,S.drain-dt*2);
@@ -717,19 +793,19 @@ function step(dt){
       const dx=S.pos.x-c.pos.x,dz=S.pos.z-c.pos.z,d2=dx*dx+dz*dz,d=Math.sqrt(d2)||1e-6,rc=rad(c.m);
       if(d>(c.isB?70:S.stage<I_AST?32:42)*rp*far){if(c.isB)c.active=false;else spawn(c);continue;}
       if(c.m<S.g){   // 나보다 작음 → 나에게 끌려옴
-        if(d<reach*rp){const a=32*rp*rp*rp/(d2+rp*rp);c.vel.x+=dx/d*a*dt;c.vel.z+=dz/d*a*dt;}
+        if(d<reach*rp){const a=32*rp*rp*rp/(d2+rp*rp)*pullK;c.vel.x+=dx/d*a*cdt;c.vel.z+=dz/d*a*cdt;}
         if(d<rp+rc*.5){eat(c);continue;}
       }else if(S.t>=S.safe){          // 나보다 큼 → 내가 끌려감 (위험 천체는 제자리에서 천천히 떠다님)
         const RR=reach*(c.isB?1.25:1)*rc;
-        if(LV.hunt&&d<30*rp){c.vel.x+=dx/d*LV.hunt*rp*dt;c.vel.z+=dz/d*LV.hunt*rp*dt;}
-        if(d<RR){const a=LV.tug*(c.isB?60:70)*rc*rc*rc/(d2+rc*rc);S.pv.x-=dx/d*a*dt;S.pv.z-=dz/d*a*dt;const dg=1-d/RR;if(dg>danger){danger=dg;dObj=c;}}
+        if(LV.hunt&&d<30*rp){c.vel.x+=dx/d*LV.hunt*rp*cdt*tugK;c.vel.z+=dz/d*LV.hunt*rp*cdt*tugK;}
+        if(d<RR){const a=LV.tug*(c.isB?60:70)*rc*rc*rc/(d2+rc*rc)*tugK;S.pv.x-=dx/d*a*cdt;S.pv.z-=dz/d*a*cdt;const dg=1-d/RR;if(law!==3&&dg>danger){danger=dg;dObj=c;}}
         if(S.stage<I_AST){ // 먼지일 때는 중력이 약해서 부딪히면 튕겨 나올 뿐, 끝나지 않음
           if(d<rc+rp*.8){S.pv.x=dx/d*9*rp;S.pv.z=dz/d*9*rp;c.vel.x-=dx/d*2*rp;c.vel.z-=dz/d*2*rp;if(!S.bump){S.bump=1;toast('통! 나보다 큰 알갱이에 부딪히면 튕겨 나와요');}}
           danger=0;dObj=null;c.vel.multiplyScalar(Math.exp(-dt*.8));c.pos.addScaledVector(c.vel,dt);continue;}
         if(d<rc*.55){finish('eaten',c);break;}
         if(d<rc+rp*.5){const dm=S.g*1.2*dt,fl=S.lock?ST[S.lock].G*.6:0; /* 막 별·블랙홀·은하가 되었을 때 스치기만 해도 끝나지 않게 여유를 줌 */if(S.g-dm<fl){finish('eaten',c);break;}S.g-=dm;c.m+=dm*.5;S.drain=1;danger=1;dObj=c;if(S.g<1){finish('eaten',c);break;}}
       }
-      c.vel.multiplyScalar(Math.exp(-dt*.8));c.pos.addScaledVector(c.vel,dt);
+      c.vel.multiplyScalar(Math.exp(-cdt*.8));c.pos.addScaledVector(c.vel,cdt);
     }
     S.pos.x+=(S.vel.x+S.pv.x)*dt;S.pos.z+=(S.vel.z+S.pv.z)*dt;
     S.off.x+=(S.vel.x+S.pv.x)*dt*.8/rp;S.off.z+=(S.vel.z+S.pv.z)*dt*.8/rp;
@@ -738,18 +814,20 @@ function step(dt){
       const a=Math.random()*PI2;p.from.set(S.pos.x+Math.cos(a)*rp*.9,(Math.random()-.5)*rp,S.pos.z+Math.sin(a)*rp*.9);p.to=dObj;p.t=0;p.side=(Math.random()-.5)*2;p.s.visible=true;}}
     let si=Math.max(stageOf(S.g),S.lock);
     if(si!==S.stage){if(si>S.best){S.best=si;applyStage(si);}else applyStage(si,true);}
-    if(S.best>=I_GAL)S.lock=I_GAL;else if(S.best>=I_BH)S.lock=I_BH;else if(S.best>=I_STAR)S.lock=I_STAR;
+    lawHud();
+    if(S.best>=I_UNI)S.lock=I_UNI;else if(S.best>=I_GAL)S.lock=I_GAL;else if(S.best>=I_BH)S.lock=I_BH;else if(S.best>=I_STAR)S.lock=I_STAR;
     if(S.winT&&S.t-S.winT>2.8){S.winT=0;S.hold=true;joyOff();$('mid').style.display='flex';}
   }
   /* --- 떠다니는 천체 --- */
   const rpN=rad(S.g);
-  for(const c of C){c.age+=dt;const sw=S.swT?Math.max(0,1-(S.t-S.swT)/2.5):S.bangT?Math.max(0,1-(S.t-S.bangT)/4):1;
-    const rc=rad(c.m)*Math.min(1,c.age/.6+.02)*sw,en=c.m>=S.g&&!S.swT&&!S.bangT,y=Math.sin(S.t*1.3+c.ph)*rc*.25,t=c.type;
-    c.mesh.visible=t==='rock';c.pl.visible=t==='pl';c.spr.visible=t==='gas'||t==='mote';c.gp.visible=t==='gal';c.cs.visible=t==='clu';c.sg.visible=t==='star';c.bk.visible=c.bd.visible=t==='bh';c.sh.visible=t==='rock'&&!en&&S.stage>=I_AST;
+  for(const c of C){c.age+=dt;const sw=S.swT?Math.max(0,1-(S.t-S.swT)/2.5):S.bangT?Math.max(0,1-(S.t-S.bangT)/4):S.mT&&!S.mSwap?Math.max(0,1-(S.t-S.mT)/4):1;
+    const rc=rad(c.m)*Math.min(1,c.age/.6+.02)*sw,en=c.m>=S.g&&!S.swT&&!S.bangT&&!S.mT,y=Math.sin(S.t*1.3+c.ph)*rc*.25,t=c.type;
+    c.mesh.visible=t==='rock';c.pl.visible=t==='pl';c.spr.visible=t==='gas'||t==='mote';c.gp.visible=t==='gal';c.cs.visible=t==='clu'||t==='bub';c.sg.visible=t==='star';c.bk.visible=c.bd.visible=t==='bh';c.sh.visible=t==='rock'&&!en&&S.stage>=I_AST;
     if(t==='gas'){c.spr.material=en?matGasE:matGas;c.spr.scale.setScalar(rc*(en?3.3+Math.sin(S.t*4+c.ph)*.25:2.8));c.spr.position.set(c.pos.x,y,c.pos.z);}
     else if(t==='mote'){c.spr.material=matMote;c.spr.scale.setScalar(rc*3);c.spr.position.set(c.pos.x,y,c.pos.z);}
     else if(t==='gal'){c.gp.position.set(c.pos.x,y,c.pos.z);c.gp.scale.setScalar(rc*3.6);c.gp.rotation.set(DISK_TILT+(c.rot.x-.3)*.7,(c.rot.y-.5)*.8,S.t*(.25+c.rot.x*.3)+c.ph);}
-    else if(t==='clu'){c.cs.position.set(c.pos.x,y,c.pos.z);c.cs.scale.setScalar(rc*3);}
+    else if(t==='bub'){c.cs.material=c.law?matLaw[c.law]:c.bm;c.cs.position.set(c.pos.x,y,c.pos.z);c.cs.scale.setScalar(rc*2.2*(c.law?1.05+Math.sin(S.t*5+c.ph)*.08:1));}
+    else if(t==='clu'){c.cs.material=c.cm;c.cs.position.set(c.pos.x,y,c.pos.z);c.cs.scale.setScalar(rc*3);}
     else if(t==='pl'){c.pl.position.set(c.pos.x,y,c.pos.z);c.pl.scale.setScalar(rc);c.pl.rotation.y=S.t*.3+c.ph;}
     else if(t==='rock'){c.mesh.material=en?RMe:c.mat;c.mesh.scale.setScalar(rc);c.mesh.position.set(c.pos.x,y,c.pos.z);
       c.mesh.rotation.set(S.t*c.rot.x*.6,S.t*c.rot.y*.6,c.rot.z*6);c.sh.position.copy(c.mesh.position);c.sh.scale.setScalar(rc*2.6);}
@@ -784,7 +862,7 @@ function step(dt){
     bhBody.scale.setScalar(r2*.75);bhDisk.scale.setScalar(r2*5.4);bhDisk.rotation.z-=dt*2.2;photon.scale.setScalar(r2*2.1);}
   else if(s.k==='bd'){glowM.color.setHex(0xff4030);glowM.opacity=.55+.3*Math.min(1,(S.g/ST[I_BD].G-1)/(F-1));glow.scale.setScalar(r2*3.6);}
   else if(s.c==='g'){const k=S.bangT?S.shrink||1:1,a=S.swT?Math.min(1,(S.t-S.swT)/2):1,pt=S.bangT&&k<.3;
-    meGal.scale.setScalar(r2*4.2*(.35+.65*a));meGal.material.opacity=a;meGal.rotation.z-=dt*.45;meClu.scale.setScalar(r2*3.6*k);meClu.material.rotation+=dt*.06;
+    meGal.scale.setScalar(r2*4.2*(.35+.65*a));meGal.material.opacity=a;meGal.rotation.z-=dt*.45;meClu.scale.setScalar(r2*(S.stage>=I_UNI&&!S.bangT?2.4:3.6)*k);meClu.material.rotation=S.stage===I_UNI&&!S.bangT?0:meClu.material.rotation+dt*.06;
     glowM.color.setHex(pt?0xffffff:0xbfaaff);glowM.opacity=pt?1:.3;glow.scale.setScalar(pt?r2*(.5+.08*Math.sin(S.t*14)):r2*5*k);if(pt)meClu.visible=false;}
   else if(S.stage<I_AST){glowM.color.setHex(0xd8b080);glowM.opacity=.3;glow.scale.setScalar(r2*4);}
   else if(S.stage>=I_EARTH){glowM.color.setHex(s.k==='earth'?0x6fb4ff:s.k==='uranus'||s.k==='neptune'?0x7fd8ff:0xffe0b0);glowM.opacity=.28;glow.scale.setScalar(r2*2.6);}
@@ -792,7 +870,7 @@ function step(dt){
   const dOn=s.k==='jupiter'||s.k==='bd';disk.visible=dOn||(s.k==='star'&&S.t-S.boomT<6);
   disk.scale.setScalar(r2*(s.c==='s'?3:4.4));disk.material.opacity=s.c==='s'?Math.max(0,.45-(S.t-S.boomT)*.07):s.k==='bd'?.9:Math.min(.9,.3+(S.g/ST[I_JUP].G-1)*.4);disk.rotation.z+=dt*1.5;
   jets.visible=s.k==='bd';jets.scale.set(r2,r2*(3.2+Math.sin(S.t*8)*.4),r2);
-  range.visible=!S.bangT;range.position.set(S.pos.x,.01,S.pos.z);range.scale.setScalar(reachOf(S.g)*r2);
+  range.visible=!S.bangT&&!S.mT&&!S.revT;range.position.set(S.pos.x,.01,S.pos.z);range.scale.setScalar(reachOf(S.g)*r2);
   const bt=S.t-S.boomT,sn=S.boomT===S.snT,bl=sn?3.5:2.4;boom.position.copy(S.pos);
   if(bt>=0&&bt<bl){boom.material.opacity=1-bt/bl;boom.scale.setScalar(r2*(4+bt*(sn?14:45)));}else boom.material.opacity=0;
   for(const f of FX){if(!f.m.visible)continue;const a=(S.t-f.t0)/f.dur;if(a>=1){f.m.visible=false;continue;}if(a<0){f.m.material.opacity=0;continue;}
@@ -800,27 +878,30 @@ function step(dt){
   /* --- 카메라와 배경 (카메라가 조금 늦게 따라와서 내가 끌려가는 게 보임) --- */
   S.cam.lerp(S.pos,1-Math.exp(-dt*2.2));
   const pu=(S.t-S.pullT)/(S.pull||1),wide=pu>=0&&pu<1?1+.9*Math.pow(Math.sin(Math.PI*pu),.8):1;
-  S.camD+=(viewOf(S.g)*wide*r2-S.camD)*(1-Math.exp(-dt*(wide>1?2.4:1.2)));
+  const cv2=S.revT?revView():S.mT?multiView():0;
+  S.camD+=((cv2||viewOf(S.g)*wide)*r2-S.camD)*(1-Math.exp(-dt*(cv2?(S.mT?(S.mSwap?.7:.5):1.3):wide>1?2.4:1.2)));
   camera.position.set(S.cam.x,S.camD*.85,S.cam.z+S.camD*.75);camera.lookAt(S.cam);
   camera.near=S.camD*.01;camera.far=S.camD*220;camera.updateProjectionMatrix();
   const k=S.camD/16;bg.position.copy(camera.position);bg.scale.setScalar(k);
   bd.position.copy(S.cam);bd.scale.setScalar(k);
-  if(!S.bangT){const G=lookGoal(S.stage),e=1-Math.exp(-dt*.9);for(const q in G)LOOK[q]+=(G[q]-LOOK[q])*e;}
+  if(!S.bangT&&!S.mT){const G=lookGoal(S.stage),e=1-Math.exp(-dt*.9);for(const q in G)LOOK[q]+=(G[q]-LOOK[q])*e;}
   for(const b of BACK){const v=LOOK[b.kind];b.spr.visible=v>.01;if(v>.01){b.spr.material.opacity=b.o*v;b.spr.scale.setScalar(b.s*(b.kind==='neb'?LOOK.nz:1));}}
   bg.material.opacity=.95*LOOK.star;if(!S.bangT)renderer.setClearColor(tmpC.copy(BLK).lerp(FOGC,LOOK.fog));
   $('veil').style.opacity=(LOOK.fog*.95).toFixed(2);
   for(const b of BACK)b.spr.position.set(wrap(b.bx-S.off.x,b.tile||TILE),b.y,wrap(b.bz-S.off.z,b.tile||TILE)-220);
-  if(!S.over&&!S.bangT)hud(danger,dObj);
+  if(!S.over&&!S.bangT&&!S.mT)hud(danger,dObj);
   if(!window.__fast)renderer.render(scene,camera);
 }
 
 /* ================= 끝 ================= */
-function finish(why,who){if(S.over)return;S.over=true;joyOff();$('warn').style.display='none';$('red').style.boxShadow='none';cap('');
+function finish(why,who){if(S.over)return;S.over=true;joyOff();$('warn').style.display='none';$('red').style.boxShadow='none';cap('');lawHud();
   let t,x;const top=ST[S.best];
   if(why==='eaten'){t='😵 '+nameOf(who)+'에게 삼켜졌어요!';x='더 큰 천체의 중력에 끌려가 빨려 들어갔어요.<br>가장 크게 자란 모습: <b>'+top.n+'</b>';}
   else if(why==='win'){t='🏆 거대 은하 완성!';x='먼지 한 톨에서 시작해 <b>거대 은하</b>까지 자랐어요!';}
-  else{t='💥 빅뱅을 봤어요!';x='우주의 모든 질량을 모아 한 점이 되었다가,<br>새로운 우주를 시작했어요. <b>진짜 엔딩!</b>';}
+  else if(why==='multi'){t='🫧 멀티버스의 끝을 봤어요!';x='먼지에서 시작해 우주를 넘고, 모든 우주를 모았더니<br>다시 <b>먼지 한 톨</b>이었어요. <b>숨은 엔딩!</b>';}
+  else{t='💥 빅뱅을 봤어요!';x='우주의 모든 질량을 모아 한 점이 되었다가,<br>새로운 우주를 시작했어요. <b>진짜 엔딩!</b>'+(SAVE.multi?'':'<br><br>그런데 우주는 정말 하나뿐일까요?<br>한 번 더 우주를 다 모으면 <b>그 너머</b>가 보여요.');}
   $('eReal').innerHTML='🔭 <b>진짜 우주에서는?</b> '+(why==='bang'?'우주가 다시 한곳으로 모인다는 생각을 <b>빅 크런치</b>라고 해요. 과학자들이 상상해 본 우주의 끝 중 하나예요. 하지만 지금까지 관측한 결과로는 우주가 <b>점점 더 빠르게 팽창</b>하고 있어서, 그렇게 될 가능성은 낮다고 봐요.'
+    :S.best>=I_UNI?'우주가 여러 개일지도 모른다는 생각을 <b>멀티버스(다중 우주)</b>라고 해요. 과학자들이 이야기하는 가설이지만, 다른 우주를 <b>관측한 적은 없어요</b>. 거품을 먹으면 법칙이 바뀌는 것과 멀티버스가 먼지 한 톨이라는 이야기는 이 게임의 <b>상상</b>이에요.'
     :S.best>=I_GAL?'블랙홀이 커져서 은하로 변하는 것은 아니에요. 은하는 수많은 별과 가스, 암흑 물질이 중력으로 모인 것이고, 큰 은하의 중심에는 대부분 <b>거대한 블랙홀</b>이 있어요. 은하는 다른 은하와 <b>합쳐지면서</b> 자라기도 해요.'
     :S.best>=I_STAR?'행성이 자라서 별이 되지는 않아요. 별은 성운 속 <b>가스가 중력으로 뭉쳐서</b> 태어나요. 그리고 <b>태양보다 약 20배 넘게 무거운 별</b>만 초신성 폭발 뒤 블랙홀이 될 수 있어요.'
     :'행성은 갓 태어난 별 둘레에서 <b>먼지와 돌이 뭉쳐</b> 만들어져요. 먼지일 때는 중력이 아주 약해서 서로 부딪혀 달라붙고, 훨씬 커진 뒤에야 중력으로 끌어당겨요.');
@@ -837,7 +918,7 @@ let last=performance.now();
 let paused=false;addEventListener('message',e=>{if(e.data&&e.data.sb==='pause')paused=true;if(e.data&&e.data.sb==='resume'){paused=false;last=performance.now();}});
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused&&!S.hold)step(dt);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-window.__sb=S;window.__sbC=ALL;window.__sbST=ST;window.__sbStep=(n,dt)=>{for(let i=0;i<(n||1);i++)step(dt||1/60);};window.__sbI={I_AST,I_STAR,I_BH,I_GAL,I_GIANT,I_CLU,LAST};
+window.__sb=S;window.__sbC=ALL;window.__sbST=ST;window.__sbStep=(n,dt)=>{for(let i=0;i<(n||1);i++)step(dt||1/60);};window.__sbI={I_AST,I_STAR,I_BH,I_GAL,I_GIANT,I_CLU,I_UNI,LAST};window.__sbLaw=setLaw;window.__sbSave=SAVE;
 })();
 </script>
 
