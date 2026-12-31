@@ -108,11 +108,11 @@ const toCv=(i,w,h,white)=>{const c=document.createElement("canvas");c.width=w;c.
 const IMG={},loadUrl=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 // ───────── 챕터와 몬스터 (순서대로) ─────────  hp 체력, dmg 공격, h 키(보스=1), w 약점, w2 보스가 반쯤 지치면 바뀌는 약점, p 보스 그림 이름 앞글자
 const CH=[{tiles:["basalt","rhyolite","gabbro","granite","quartz"],boom:"화산 폭발!",glow:"255,140,50",tint:"255,70,10",
- st:[{k:"ember",n:"불씨 돌멩이",hp:120,dmg:5,h:.74,w:"slow"},{k:"ash",n:"화산재 뭉치",hp:170,dmg:6,h:.72,w:"fast"},{k:"drop",n:"용암 방울이",hp:230,dmg:7,h:.78,w:"slow"},{k:"bubble",n:"부글부글 바위",hp:300,dmg:8,h:.76,w:"fast"},{k:"boss",n:"마그마 대장",hp:500,dmg:12,h:1,w:"slow",w2:"fast",boss:1,p:""}],
+ st:[{k:"ember",n:"불씨 돌멩이",hp:120,dmg:12,h:.74,w:"slow"},{k:"ash",n:"화산재 뭉치",hp:170,dmg:15,h:.72,w:"fast"},{k:"drop",n:"용암 방울이",hp:230,dmg:18,h:.78,w:"slow"},{k:"bubble",n:"부글부글 바위",hp:300,dmg:20,h:.76,w:"fast"},{k:"boss",n:"마그마 대장",hp:500,dmg:30,h:1,w:"slow",w2:"fast",boss:1,p:""}],
  intro:["1챕터 · 화산 입구","깊은 산속 어딘가에 커다란 다이아몬드가 있대! 길을 막는 돌 몬스터를 물리치고 더 깊이 파고 들어가자.","같은 돌 3개를 나란히 맞추면 공격해. 돌을 옆으로 밀고 손을 떼면 자리가 바뀌어. 세 번 움직이면 몬스터도 공격해!","파러 가자!"],
  end:["1챕터 끝!","마그마 대장이 길을 비켜 줬어! 다이아몬드까지는 아직 더 깊이 가야 해.","오늘 만난 돌: 화강암·반려암은 땅속에서 천천히 식어 결정이 크고, 현무암·유문암은 빨리 식어 결정이 작아. (이렇게 깊이 파고 들어가는 건 상상이야!)"]},
 {tiles:["conglo","sand","mud","lime","quartz"],boom:"지층이 와르르!",glow:"90,220,225",tint:"0,20,60",
- st:[{k:"pebble",n:"자갈 꼬마",hp:140,dmg:7,h:.74,w:"pebble"},{k:"sandy",n:"모래 소용돌이",hp:190,dmg:8,h:.76,w:"sandy"},{k:"muddy",n:"진흙 뻘이",hp:240,dmg:9,h:.74,w:"fine"},{k:"shell",n:"조개 바위",hp:300,dmg:10,h:.76,w:"shell"},{k:"turtle",n:"층리 거북",hp:640,dmg:14,h:1,w:"coarse",w2:"soft",boss:1,p:"t_"}],
+ st:[{k:"pebble",n:"자갈 꼬마",hp:140,dmg:11,h:.74,w:"pebble"},{k:"sandy",n:"모래 소용돌이",hp:190,dmg:12,h:.76,w:"sandy"},{k:"muddy",n:"진흙 뻘이",hp:240,dmg:14,h:.74,w:"fine"},{k:"shell",n:"조개 바위",hp:300,dmg:15,h:.76,w:"shell"},{k:"turtle",n:"층리 거북",hp:640,dmg:21,h:1,w:"coarse",w2:"soft",boss:1,p:"t_"}],
  intro:["2챕터 · 옛 바다 밑","굴 속에 줄무늬 벽이 나타났어! 아주 먼 옛날 바다 밑에 쌓인 것들이 다져지고 굳어서 생긴 퇴적암이야.","무엇이 굳은 돌인지 잘 봐. 자갈은 역암, 모래는 사암, 진흙은 이암, 조개껍데기나 석회 물질은 석회암!","들어가자!"],
  end:["2챕터 끝!","층리 거북이 등딱지를 들고 길을 비켜 줬어! 다이아몬드는 더 깊은 곳에 있대.","오늘 만난 돌: 역암은 자갈, 사암은 모래, 이암은 진흙, 석회암은 석회 물질이나 조개껍데기가 굳은 퇴적암이야. 층층이 쌓인 줄무늬는 층리라고 해. (3챕터는 만드는 중!)"]}];
 let chap=0,CHP=CH[0],STAGE=CHP.st,TYPES=CHP.tiles;
@@ -202,7 +202,7 @@ function hit(t,dmg,weak,n){hits--;const[x,y]=mpos();if(t=="quartz"){me.hp=Math.m
   for(let i=0;i<3;i++)M.stuck.push({x:rnd(-80,80),y:rnd(-70,90),r:rnd(0,6),z:rnd(12,20),c:SHARD[t].c[i%3],t:1.1});if(M.stuck.length>12)M.stuck.splice(0,3)}
  else{M.vq+=2.4;M.va+=2.5;M.vx-=70;S.ting();const s=SHARD[t];for(let i=0;i<5;i++)addPart({x:x+60,y:y,vx:rnd(180,520),vy:rnd(-520,-120),g:1300,r:0,vr:rnd(-15,15),z:rnd(5,10),l:9,c:s.c[i%s.c.length],t:0,d:.7});say("팅! "+dmg,x+70,y-60,40,"#cfc3da",{d:.8})}
  if(!fin&&CUR.boss&&M.weak!=CUR.w2&&M.hp<=M.max/2){M.weak=CUR.w2;bub.t=0;bub.ft=0;S.roar();say("약점이 바뀌었다!",L.bx+L.c*3.5,L.by+L.c*3.5,56,"#ffb54a",{d:1.3,vy:-20})}}
-function launch(t,ps,ch){const n=ps.reduce((a,p)=>a+p[2],0),weak=isWeak(t),dmg=t=="quartz"?Math.round(n*4):Math.round(n*10*(weak?2:.5)*(ch>1?.6:1));hits++;const m=Math.min(ps.length,7);let left=m;
+function launch(t,ps,ch){const n=ps.reduce((a,p)=>a+p[2],0),weak=isWeak(t),dmg=t=="quartz"?Math.round(n*3):Math.round(n*10*(weak?2:.2)*(ch>1?.3:1));hits++;const m=Math.min(ps.length,7);let left=m;
  ps.slice(0,m).forEach((p,i)=>shots.push({t,x0:p[0],y0:p[1],b:rnd(-190,190),k:-i*.035,d:.3,r:rnd(0,6),tr:[],end:()=>{if(--left==0)hit(t,dmg,weak,n);else if(t!="quartz"&&!M.dead){M.vq+=.9;M.vx-=30}}}))}
 // ───────── 규칙 ─────────
 async function resolve(){let ch=0;for(;;){const R=runs();if(!R.length)break;ch++;const gr=[];for(const q of R){const ks=q.cells.map(c=>c[0]*N+c[1]);const j=gr.filter(o=>o.t==q.t&&ks.some(k=>o.s.has(k)));const o={t:q.t,s:new Set(ks),d:q.d,mid:q.cells[q.cells.length>>1]};for(const z of j){z.s.forEach(k=>o.s.add(k));gr.splice(gr.indexOf(z),1)}gr.push(o)}
@@ -220,7 +220,7 @@ async function commit(a,b){busy=true;hint=null;idle=0;sel=null;const A=G[a[0]][a
  if(!findMove()){say("돌을 새로 섞을게!",L.bx+L.c*3.5,L.by+L.c*3.5,50,"#fff",{d:1});await wait(.5);dropIn();await until(()=>G.every(q=>q.every(t=>!t.fall)))}busy=false}
 function dropIn(){fresh();for(const q of G)for(const t of q){t.y-=N+1+rnd(0,.7);t.fall=true}}
 async function attack(){M.face="roar";S.roar();if(!CUR.boss)M.vq+=9;await tw(M,{lunge:-.35,at:2.5},.34);await wait(.12);M.stiff=1;await tw(M,{lunge:1,at:.25},.1,x=>x*x);S.ouch();stop(.8);shake(.8);red=1;buzz(50);me.hp=Math.max(0,me.hp-CUR.dmg);say("-"+CUR.dmg,L.mb[0]+L.mb[2]*.5,L.mb[1]-14,56,"#ff8a7a");for(const q of G)for(const t of q){t.sv+=rnd(5,9);t.wow=.5}
- M.stiff=0;await wait(.16);await tw(M,{lunge:0,at:0},.25);M.face="idle";if(me.hp<=0){await wait(.5);await card("기운이 다 떨어졌어!",`${CUR.n}에게 다시 도전해 보자.`,"몬스터가 말하는 약점 돌을 맞추면 네 배나 세게 때릴 수 있어!","다시 도전");me.hp=100;S.heal();Object.assign(M,{hp:M.max,weak:CUR.w});bub.t=0;bub.ft=0}}
+ M.stiff=0;await wait(.16);await tw(M,{lunge:0,at:0},.25);M.face="idle";if(me.hp<=0){await wait(.5);await card("기운이 다 떨어졌어!",`${CUR.n}에게 다시 도전해 보자.`,"몬스터가 말하는 약점 돌을 맞추면 열 배나 세게 때릴 수 있어!","다시 도전");me.hp=100;S.heal();Object.assign(M,{hp:M.max,weak:CUR.w});bub.t=0;bub.ft=0}}
 // 안내 카드: 버튼을 누를 때까지 기다림
 const card=(t,p,c,b,alt)=>new Promise(r=>{$("ct").textContent=t;$("cp").textContent=p;$("cs").textContent=c;$("cardgo").textContent=b;$("cardalt").textContent=alt||"";$("cardalt").style.display=alt?"flex":"none";$("card").classList.add("on");const go=v=>()=>{$("card").classList.remove("on");audio();S.pick();r(v)};$("cardgo").onclick=go(0);$("cardalt").onclick=go(1)});
 const still=()=>until(()=>G.every(q=>q.every(t=>!t.fall)));
